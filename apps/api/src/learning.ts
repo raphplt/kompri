@@ -30,6 +30,7 @@ import {
   attemptCreateSchema,
   attemptResponseSchema,
   contentIdSchema,
+  oralQuestionCount,
   oralViewSchema,
   z,
 } from '@kompri/shared';
@@ -321,7 +322,10 @@ export class LearningService {
           rubric,
           submission: attempt.submittedWork,
           at: startedAt.toISOString(),
-          questionCount: this.settings.ORAL_QUESTION_COUNT,
+          questionCount: oralQuestionCount(
+            this.settings.ORAL_QUESTION_COUNT,
+            rubric.criteria.length,
+          ),
         },
         this.examiner.client,
       );

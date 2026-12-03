@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '@kompri/content';
-import type { Content } from '@kompri/content';
+import type { Content, Rubric } from '@kompri/content';
 import type { LlmClient } from '@kompri/llm';
 import {
   answerOral,
+  expectedVerdict,
   gradeOral,
   modelGradeSchema,
   prepareOral,
@@ -117,6 +118,28 @@ describe('complete oral with an injected deterministic LLM', () => {
       expect(() => validateGrade(grade, rubric)).toThrow();
     },
   );
+});
+
+it('fails an oral above the threshold when one criterion is not demonstrated', () => {
+  const rubric = {
+    id: 'r',
+    passRatio: 0.7,
+    criteria: [3, 3, 3, 3].map((maxScore, index) => ({
+      id: `c${index}`,
+      description: 'Critère',
+      maxScore,
+    })),
+  } as Rubric;
+  const grade = (scores: number[]) => ({
+    criteria: scores.map((score, index) => ({
+      criterionId: `c${index}`,
+      score,
+      justification: 'Evidence',
+    })),
+  });
+  expect(expectedVerdict(grade([3, 3, 3, 0]), rubric)).toBe('FAILED');
+  expect(expectedVerdict(grade([3, 3, 2, 1]), rubric)).toBe('PASSED');
+  expect(expectedVerdict(grade([2, 2, 2, 2]), rubric)).toBe('FAILED');
 });
 
 it('asks the model for exactly one score per criterion, keyed by id', async () => {

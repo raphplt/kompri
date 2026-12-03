@@ -145,7 +145,8 @@ Format de `challenges.yaml` :
 - La grille contient trois à cinq critères. `levels` décrit chaque score de 0 à
   `maxScore` inclus, de façon observable : ce que l’apprenant dit ou montre.
   Les critères portent sur la compréhension démontrée à l’oral, pas seulement sur le code.
-- `passRatio` entre 0,6 et 0,8.
+- `passRatio` entre 0,6 et 0,8. L’oral est réussi si le total atteint ce seuil et
+  qu’aucun critère n’est à 0 : chaque critère doit donc pouvoir être interrogé à l’oral.
 
 ## Relecture
 

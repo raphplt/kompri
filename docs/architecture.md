@@ -86,7 +86,7 @@ Le tuteur IA répond aux questions sur une leçon, en streaming. Il est soumis �
 et retournent un nouvel état. Les prompts (`packages/examiner/src/prompts.ts`) transmettent
 consigne, grille par niveaux, notes d’examinateur et travail comme données JSON non fiables.
 Le JSON de notation est validé : chaque critère une fois, scores dans les bornes,
-justification, verdict cohérent avec le seuil. Un modèle qui change pendant un oral est
+justification, verdict cohérent avec la règle de réussite (seuil atteint et aucun critère à 0). Un modèle qui change pendant un oral est
 refusé.
 
 Le banc (`pnpm evals`) rejoue des oraux de référence avec le mock et mesure erreur absolue,

@@ -3,6 +3,18 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 3 décembre 2026 (suite) — Règle de réussite et alignement des grilles
+
+- Analyse hors ligne (détail dans `docs/evaluations.md`) : avec le seul seuil de 70 %,
+  77 % des critères pouvaient rester à 0 chez un apprenant validé. Décision prise sans
+  attendre : un oral est réussi si le seuil est atteint **et** qu’aucun critère n’est à 0.
+  Réversible en une fonction (`expectedVerdict`) ; le résultat explique ce cas à l’apprenant
+  et la page du défi l’annonce.
+- La référence `clear-pass` attribuait 2 points à un critère jamais interrogé : complétée
+  d’une troisième question, à remesurer lors de la prochaine passe réelle (avec accord du
+  porteur du projet pour la dépense).
+- Les deux grilles à cinq critères ont une question de plus.
+
 ## 3 décembre 2026 (suite) — Images Docker durcies
 
 - Trois images au lieu d’une image complète réutilisée : `kompri-api` (dépendances de

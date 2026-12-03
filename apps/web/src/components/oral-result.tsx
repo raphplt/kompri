@@ -155,9 +155,13 @@ export function OralResultView({ result }: { result: OralResult }) {
           </ul>
         </div>
         {!passed && (
-          <p className="rounded-xl bg-warning-soft p-4 text-sm text-ink">
-            {fr.oral.tryAgain}
-          </p>
+          <div className="space-y-2 rounded-xl bg-warning-soft p-4 text-sm text-ink">
+            {result.score / result.maxScore >= result.passRatio &&
+              result.criteria.some((c) => c.score === 0) && (
+                <p className="font-semibold">{fr.oral.missingCriterion}</p>
+              )}
+            <p>{fr.oral.tryAgain}</p>
+          </div>
         )}
       </div>
     </section>

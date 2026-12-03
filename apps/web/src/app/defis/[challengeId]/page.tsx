@@ -5,6 +5,7 @@ import { cache } from 'react';
 import {
   attemptResponseSchema,
   challengeDetailSchema,
+  oralQuestionCount,
   z,
 } from '@kompri/shared';
 import {
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Oral settings are enforced by the API; these values only inform the learner.
-const oralQuestions = Number(process.env.ORAL_QUESTION_COUNT ?? 3);
+const configuredQuestions = Number(process.env.ORAL_QUESTION_COUNT ?? 3);
 const oralMinutes = Math.round(
   Number(process.env.ORAL_ANSWER_SECONDS ?? 240) / 60,
 );
@@ -90,6 +91,10 @@ export default async function ChallengePage({ params }: Props) {
     : [];
   const canAttempt = skill.status === 'published';
   const locked = state === 'locked';
+  const oralQuestions = oralQuestionCount(
+    configuredQuestions,
+    challenge.rubric.criteria.length,
+  );
   const maxPoints = challenge.rubric.criteria.reduce(
     (sum, c) => sum + c.maxScore,
     0,

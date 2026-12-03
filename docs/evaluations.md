@@ -15,6 +15,27 @@ correspondent plus au dernier rapport archivé : modifier une consigne impose un
 mesure réelle. La sonde des questions (`pnpm evals:questions`) est archivée avec les références
 privées chiffrées, car ses questions visent les défauts à trouver.
 
+## 3 décembre 2026 — Alignement des grilles et des questions (analyse sans appel)
+
+Analyse hors ligne des 120 grilles et du dernier rapport réel, sans nouvel appel payant.
+
+- Règle de réussite trop lâche : avec « 70 % des points », 345 critères sur 446 pouvaient
+  rester à 0 sans empêcher la validation, et dans 80 grilles sur 120 n’importe quel critère
+  pouvait être absent (par exemple les injections dans un défi de sécurité). Nouvelle règle,
+  calculée par la plateforme : seuil atteint **et** aucun critère à 0. Les consignes envoyées
+  au modèle ne changent pas (même empreinte) ; l’écran de résultat explique ce cas.
+- Effet sur le rapport du 27 novembre : les verdicts attendus des 16 références sont
+  inchangés. Seule `clear-pass` aurait basculé : le modèle donnait 0 au critère `variables`
+  dans les trois passes, à raison, car la transcription ne l’abordait jamais (deux questions
+  seulement) alors que la référence lui attribuait 2. La référence a reçu une troisième
+  question réaliste sur `const`, `let` et le nommage ; elle doit être remesurée à la prochaine
+  passe réelle.
+- Couverture : 82 grilles ont 4 critères pour 3 questions (une question couvre alors deux
+  critères, ce que la sonde du 27 novembre montre), 2 grilles en ont 5. Celles-ci reçoivent
+  désormais une quatrième question (`oralQuestionCount`), au prix d’une relance de plus.
+- Niveaux : les 446 premiers niveaux non nuls décrivent une compréhension observable à
+  l’oral, sauf 5 qui s’appuient sur le travail rendu, que l’examinateur voit aussi.
+
 ## 27 novembre 2026 — Mesure archivée après l’audit externe
 
 Rapport : `packages/evals/reports/2026-11-27-09-55-claude-sonnet-5-5.json` (Sonnet 5.5, effort

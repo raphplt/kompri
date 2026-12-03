@@ -101,10 +101,16 @@ export function validateGrade(value: unknown, rubric: Rubric): Grade {
   return grade;
 }
 
+/**
+ * An oral passes when the total reaches the rubric threshold and every criterion is at
+ * least partly demonstrated. Without the second condition, three quarters of the criteria
+ * could be left at zero by a passing learner (for example injections in a security skill).
+ */
 export function expectedVerdict(
   grade: Pick<Grade, 'criteria'>,
   rubric: Rubric,
 ): Grade['verdict'] {
+  if (grade.criteria.some((c) => c.score === 0)) return 'FAILED';
   const total = grade.criteria.reduce((sum, c) => sum + c.score, 0);
   const maximum = rubric.criteria.reduce((sum, c) => sum + c.maxScore, 0);
   return total / maximum >= rubric.passRatio ? 'PASSED' : 'FAILED';

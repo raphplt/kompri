@@ -222,7 +222,7 @@ export const fr = {
     deliverable: 'À soumettre',
     rubric: 'Grille d’évaluation de l’oral',
     rubricIntro: (percent: number) =>
-      `L’oral est réussi à partir de ${percent} % des points. Seule la compréhension démontrée à l’oral compte.`,
+      `L’oral est réussi à partir de ${percent} % des points, si chaque critère est au moins en partie démontré. Seule la compréhension démontrée à l’oral compte.`,
     criterion: 'Critère',
     points: (count: number) => `${count} pt${count > 1 ? 's' : ''}`,
     submitTitle: 'Soumettre mon travail',
@@ -256,7 +256,7 @@ export const fr = {
         `${questions} questions sur ton travail, ${minutes} min par réponse, sans aide.`,
       validate: 'Ta compétence est validée',
       validateText: (percent: number) =>
-        `À partir de ${percent} % des points, avec un retour détaillé par critère.`,
+        `À partir de ${percent} % des points, sans critère à zéro, avec un retour détaillé par critère.`,
     },
   },
   oral: {
@@ -283,6 +283,8 @@ export const fr = {
     failed: 'Pas encore validée',
     score: (score: number, max: number) => `${score} / ${max} points`,
     threshold: (percent: number) => `seuil de réussite : ${percent} %`,
+    missingCriterion:
+      'Le seuil de points est atteint, mais au moins un critère n’a pas été démontré du tout : chaque critère doit l’être au moins en partie pour valider la compétence.',
     feedback: 'Retour de l’examinateur',
     criteria: 'Détail par critère',
     validUntil: (date: string) => `Validation valable jusqu’au ${date}.`,

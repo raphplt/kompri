@@ -37,6 +37,12 @@ transcript:
   - speaker: learner
     text: "Number('20 €') donne NaN, donc la monnaie et la comparaison deviendraient NaN puis false ; il faudrait vérifier avec Number.isNaN avant de continuer. J’arrondis à la fin parce que les nombres à virgule sont stockés en binaire, 1.3 fois 3 donne 3.9000000000000004, et toFixed renvoie une chaîne : je ne veux pas cumuler les arrondis ni calculer avec du texte."
     at: '2026-01-01T10:05:00Z'
+  - speaker: examiner
+    text: 'Toutes tes variables sont déclarées avec const. Dans quel cas aurais-tu utilisé let, et pourquoi avoir séparé breadTotal, total et toPay plutôt que de réutiliser une seule variable ?'
+    at: '2026-01-01T10:05:00Z'
+  - speaker: learner
+    text: 'Aucune valeur n’est réaffectée après sa déclaration, donc const suffit et empêche une réaffectation par erreur : si j’écrivais total = toPay plus loin, j’aurais une TypeError au lieu d’un mauvais ticket. J’utiliserais let pour un total que j’accumule, par exemple dans une boucle sur les articles. Les deux sont limités au bloc où ils sont déclarés, contrairement à var. J’ai gardé une variable par étape pour que chaque nom dise ce qu’elle contient : total avant remise, toPay après remise, et pouvoir afficher les deux.'
+    at: '2026-01-01T10:08:00Z'
 expectedHumanGrade:
   criteria:
     - criterionId: types-conversions
@@ -50,5 +56,5 @@ expectedHumanGrade:
       justification: 'Référence illustrative à faire confirmer par un évaluateur humain — virgule flottante expliquée avec un exemple.'
     - criterionId: variables
       score: 2
-      justification: 'Référence illustrative à faire confirmer par un évaluateur humain.'
+      justification: 'Référence illustrative à faire confirmer par un évaluateur humain — const faute de réaffectation, let pour un cumul, portée de bloc et noms par étape expliqués.'
   verdict: PASSED
