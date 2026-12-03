@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 import { parseEnvironment, webEnvSchema } from '@kompri/shared/env';
 import { loadEnvironment } from '@kompri/shared/load-env';
@@ -22,6 +23,14 @@ const contentSecurityPolicy = [
 ].join('; ');
 
 const config: NextConfig = {
+  // Production image only (see Dockerfile): a self-contained server traced from the
+  // workspace root. `next start`, used locally and by the e2e tests, needs the default.
+  ...(process.env.NEXT_OUTPUT === 'standalone'
+    ? {
+        output: 'standalone' as const,
+        outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
+      }
+    : {}),
   transpilePackages: ['@kompri/shared'],
   poweredByHeader: false,
   async headers() {

@@ -3,6 +3,17 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 3 décembre 2026 (suite) — Images Docker durcies
+
+- Trois images au lieu d’une image complète réutilisée : `kompri-api` (dépendances de
+  production seulement, 485 Mo au lieu de 2 Go), `kompri-web` (serveur Next.js autonome,
+  304 Mo) et `kompri-tools` (espace de travail complet, pour les migrations et le seed).
+- Conteneurs applicatifs en lecture seule, sans capacité Linux ni élévation de privilèges,
+  sous l’utilisateur `node` ; fichiers de l’image possédés par root.
+- La CI construit les trois images et les démarre avec ces restrictions
+  (`scripts/smoke-images.sh`) : migration, seed, pages servies via l’API, aucun appel à un
+  modèle.
+
 ## 3 décembre 2026 — Refonte de l’interface
 
 Le porteur du projet trouvait l’interface « très basique ». Refonte complète du front, sans

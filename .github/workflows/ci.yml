@@ -35,3 +35,16 @@ jobs:
       - run: pnpm e2e
       - if: always()
         run: docker compose down
+
+  # Production images: build the three targets, then run them with the restrictions of
+  # compose.prod.yaml and check that pages are served (scripts/smoke-images.sh).
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --target tools -t kompri-tools:ci .
+      - run: docker build --target api -t kompri-api:ci .
+      - run: docker build --target web -t kompri-web:ci .
+      - run: docker image ls 'kompri-*'
+      - run: scripts/smoke-images.sh kompri ci

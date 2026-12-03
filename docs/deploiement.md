@@ -55,6 +55,22 @@ base64 casserait l’adresse.
 Derrière un proxy d’entreprise qui inspecte TLS, ajouter au build
 `--secret id=extra_ca,src=/chemin/ca.pem` (option du Dockerfile, sans effet sinon).
 
+### Images
+
+Le `Dockerfile` produit trois images :
+
+| Image          | Contenu                                                                 | Utilisée par                   |
+| -------------- | ----------------------------------------------------------------------- | ------------------------------ |
+| `kompri-api`   | Sources de l’API et des paquets, dépendances de production seulement    | `api`, tâches                  |
+| `kompri-web`   | Serveur Next.js autonome (`output: 'standalone'`) et fichiers statiques | `web`                          |
+| `kompri-tools` | Espace de travail complet, CLI Prisma                                   | `migrate` (migrations et seed) |
+
+Les conteneurs `migrate`, `api` et `web` tournent sous l’utilisateur `node`, avec un système
+de fichiers en lecture seule, sans capacité Linux et sans élévation de privilèges ; seuls
+`/tmp` et le cache de rendu du web sont inscriptibles (tmpfs). La CI construit les trois
+images et les démarre avec ces restrictions (`scripts/smoke-images.sh`), sans appel à un
+modèle.
+
 ### HTTPS intégré
 
 Le compose inclut un proxy Caddy optionnel (profil `https`) qui obtient et renouvelle le

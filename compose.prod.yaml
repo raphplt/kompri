@@ -1,6 +1,15 @@
 # Production stack. Secrets come from .env.production (never committed),
 # see docs/deploiement.md. Put a TLS reverse proxy in front of the web port.
 name: kompri
+
+# Application containers: read-only root filesystem, no Linux capabilities, no privilege
+# escalation, and a writable /tmp only (tsx keeps its compile cache there).
+x-hardened: &hardened
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
 services:
   postgres:
     image: postgres:18.6-alpine
@@ -35,9 +44,11 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  # Migrations and seed: the only image with the Prisma CLI and dev tools.
   migrate:
-    build: { context: ., target: api }
-    image: kompri-api
+    build: { context: ., target: tools }
+    image: kompri-tools
+    <<: *hardened
     env_file: .env.production
     environment:
       DATABASE_URL: postgresql://kompri:${POSTGRES_PASSWORD}@postgres:5432/kompri?schema=public
@@ -53,7 +64,9 @@ services:
     restart: 'no'
 
   api:
+    build: { context: ., target: api }
     image: kompri-api
+    <<: *hardened
     restart: unless-stopped
     env_file: .env.production
     environment:
@@ -66,6 +79,11 @@ services:
   web:
     build: { context: ., target: web }
     image: kompri-web
+    <<: *hardened
+    # The rendering cache is the only path the web server writes to.
+    tmpfs:
+      - /tmp
+      - /app/apps/web/.next/cache:uid=1000,gid=1000
     restart: unless-stopped
     env_file: .env.production
     environment:
