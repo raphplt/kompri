@@ -6,6 +6,7 @@ import { common } from 'lowlight';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
 import { fr } from '../messages/fr';
+import { CopyButton } from './copy-button';
 
 interface MdNode {
   type: string;
@@ -97,7 +98,37 @@ function remarkCallouts() {
   };
 }
 
+/** Language of a fenced block, from the `language-xx` class of its code. */
+function languageOf(node: unknown): string | null {
+  const code = (
+    node as { children?: { properties?: { className?: unknown } }[] }
+  )?.children?.[0];
+  const classes = code?.properties?.className;
+  const list = Array.isArray(classes) ? classes.map(String) : [];
+  const match = list.find((c) => c.startsWith('language-'));
+  return match ? match.slice('language-'.length) : null;
+}
+
 const components: Components = {
+  pre: ({ node, children }) => {
+    const language = languageOf(node);
+    return (
+      <figure className="code-figure not-prose">
+        <figcaption className="code-header">
+          <span className="code-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="code-language">
+            {language ? (fr.lesson.languages[language] ?? language) : ''}
+          </span>
+          <CopyButton />
+        </figcaption>
+        <pre>{children}</pre>
+      </figure>
+    );
+  },
   a: ({ href, children }) => {
     const external = !!href && /^https?:\/\//.test(href);
     return (
@@ -125,7 +156,7 @@ export function Markdown({
   className?: string;
 }) {
   return (
-    <div className={`prose max-w-none prose-pre:rounded-lg ${className}`}>
+    <div className={`prose max-w-none ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkDirective, remarkCallouts]}
         rehypePlugins={[

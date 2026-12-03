@@ -1,8 +1,36 @@
 import Link from 'next/link';
+import {
+  BookOpen,
+  Braces,
+  Clock3,
+  Compass,
+  Database,
+  LayoutTemplate,
+  Server,
+  ShieldCheck,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ProgressResponse, TreeResponse } from '@kompri/shared';
 import { stateOf } from '../lib/data';
 import { fr } from '../messages/fr';
 import { StateBadge } from './ui';
+
+export const domainIcons: Record<string, LucideIcon> = {
+  foundations: Compass,
+  frontend: LayoutTemplate,
+  javascript: Braces,
+  backend: Server,
+  data: Database,
+  quality: ShieldCheck,
+};
+
+const stateAccent = {
+  validated: 'before:bg-success',
+  expired: 'before:bg-warning',
+  available: 'before:bg-accent',
+  locked: 'before:bg-line',
+  upcoming: 'before:bg-line',
+} as const;
 
 export function SkillTree({
   tree,
@@ -13,22 +41,37 @@ export function SkillTree({
 }) {
   const titles = new Map(tree.skills.map((s) => [s.id, s.title]));
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       {tree.domains.map((domain, index) => {
         const skills = tree.skills.filter((s) => s.domain === domain.id);
         if (!skills.length) return null;
+        const Icon = domainIcons[domain.id] ?? Compass;
+        const validated = progress
+          ? skills.filter((s) => stateOf(progress, s) === 'validated').length
+          : null;
         return (
           <section key={domain.id} aria-labelledby={`domaine-${domain.id}`}>
-            <div className="mb-4 flex items-baseline gap-3">
-              <span className="text-sm font-bold text-accent">
-                {String(index + 1).padStart(2, '0')}
+            <div className="mb-5 flex flex-wrap items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-strong text-white shadow-[var(--shadow-lift)] dark:text-slate-950"
+              >
+                <Icon className="size-6" />
               </span>
-              <div>
-                <h3 id={`domaine-${domain.id}`} className="text-xl font-bold">
+              <div className="flex-1">
+                <p className="text-xs font-bold tracking-widest text-faint uppercase">
+                  {fr.tree.domain} {String(index + 1).padStart(2, '0')}
+                </p>
+                <h3 id={`domaine-${domain.id}`} className="text-2xl font-bold">
                   {domain.title}
                 </h3>
                 <p className="text-sm text-muted">{domain.description}</p>
               </div>
+              {validated !== null && (
+                <p className="rounded-full bg-sunken px-3 py-1 text-sm font-semibold text-muted">
+                  {fr.tree.validatedCount(validated, skills.length)}
+                </p>
+              )}
             </div>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {skills.map((skill) => {
@@ -37,28 +80,51 @@ export function SkillTree({
                   <li key={skill.id}>
                     <Link
                       href={`/competences/${skill.id}`}
-                      className="group flex h-full flex-col rounded-xl border border-line bg-raised p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+                      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-raised p-5 pl-6 shadow-[var(--shadow-soft)] transition duration-200 before:absolute before:inset-y-0 before:left-0 before:w-1 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[var(--shadow-lift)] ${stateAccent[state ?? 'available']}`}
                     >
-                      <div className="mb-2 flex items-start justify-between gap-2">
-                        <h4 className="font-semibold group-hover:text-accent">
-                          {skill.title}
-                        </h4>
-                        {state && <StateBadge state={state} />}
-                      </div>
-                      <p className="flex-1 text-sm text-muted">
+                      <h4 className="font-display text-lg leading-snug font-bold transition group-hover:text-accent">
+                        {skill.title}
+                      </h4>
+                      {state && (
+                        <span className="mt-2">
+                          <StateBadge state={state} />
+                        </span>
+                      )}
+                      <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
                         {skill.description}
                       </p>
-                      <p className="mt-3 text-xs text-faint">
-                        {skill.status === 'published'
-                          ? `${fr.tree.lessons(skill.lessonCount)} · ${fr.tree.hours(skill.estimatedHours)}`
-                          : fr.tree.upcoming}
+                      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-faint">
+                        {skill.status === 'published' ? (
+                          <>
+                            <span className="inline-flex items-center gap-1">
+                              <BookOpen
+                                aria-hidden="true"
+                                className="size-3.5"
+                              />
+                              {fr.tree.lessons(skill.lessonCount)}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock3 aria-hidden="true" className="size-3.5" />
+                              {fr.tree.hours(skill.estimatedHours)}
+                            </span>
+                          </>
+                        ) : (
+                          fr.tree.upcoming
+                        )}
                       </p>
                       {skill.prerequisites.length > 0 && (
-                        <p className="mt-1 text-xs text-faint">
-                          {fr.tree.prerequisites} :{' '}
-                          {skill.prerequisites
-                            .map((id) => titles.get(id) ?? id)
-                            .join(', ')}
+                        <p className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3 text-xs text-faint">
+                          <span className="font-semibold">
+                            {fr.tree.prerequisites} :
+                          </span>
+                          {skill.prerequisites.map((id) => (
+                            <span
+                              key={id}
+                              className="rounded-md bg-sunken px-1.5 py-0.5"
+                            >
+                              {titles.get(id) ?? id}
+                            </span>
+                          ))}
                         </p>
                       )}
                     </Link>

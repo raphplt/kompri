@@ -4,7 +4,18 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { logoutAction } from './actions';
 import { getCurrentUser } from '../lib/session';
+import {
+  ArrowRight,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Map,
+  Search,
+  ShieldCheck,
+} from 'lucide-react';
 import { VerifyBanner } from '../components/account-forms';
+import { LogoMark } from '../components/logo';
+import { NavLink } from '../components/nav-link';
 import { fr } from '../messages/fr';
 import './globals.css';
 
@@ -33,81 +44,72 @@ async function Header() {
   } catch {
     /* The header stays usable when the API is down. */
   }
+  const label = 'max-md:sr-only';
   return (
-    <header className="z-20 sm:sticky sm:top-0 border-b border-line bg-raised/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+    <header className="sticky top-0 z-30 border-b border-line/80 bg-raised/80 backdrop-blur-xl supports-[backdrop-filter]:bg-raised/70">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-extrabold"
+          className="flex items-center gap-2.5 rounded-lg font-display text-xl font-extrabold tracking-tight"
         >
-          <span
-            aria-hidden="true"
-            className="grid size-8 place-items-center rounded-lg bg-accent text-white dark:text-slate-950"
-          >
-            K
-          </span>
-          {fr.title}
+          <LogoMark />
+          <span>{fr.title}</span>
         </Link>
         <nav
           aria-label="Navigation principale"
-          className="flex flex-wrap items-center gap-1 text-sm font-medium whitespace-nowrap sm:gap-3"
+          className="flex items-center gap-0.5 text-sm font-medium whitespace-nowrap sm:gap-1"
         >
-          <Link
-            href="/#parcours"
-            className="hidden rounded-md px-2 py-1 text-muted hover:text-accent sm:inline"
-          >
-            {fr.nav.path}
-          </Link>
-          <Link
-            href="/recherche"
-            className="rounded-md px-2 py-1 text-muted hover:text-accent"
-          >
-            {fr.nav.search}
-          </Link>
+          <NavLink href="/#parcours" className="max-sm:hidden">
+            <Map aria-hidden="true" className="size-4" />
+            <span className={label}>{fr.nav.path}</span>
+          </NavLink>
+          <NavLink href="/recherche">
+            <Search aria-hidden="true" className="size-4" />
+            <span className={label}>{fr.nav.search}</span>
+          </NavLink>
           {user ? (
             <>
-              <Link
-                href="/tableau-de-bord"
-                className="rounded-md px-2 py-1 text-muted hover:text-accent"
-              >
-                {fr.nav.dashboard}
-              </Link>
+              <NavLink href="/tableau-de-bord">
+                <LayoutDashboard aria-hidden="true" className="size-4" />
+                <span className={label}>{fr.nav.dashboard}</span>
+              </NavLink>
               {user.role === 'admin' && (
-                <Link
-                  href="/admin/reexamens"
-                  className="rounded-md px-2 py-1 text-muted hover:text-accent"
-                >
-                  {fr.admin.nav}
-                </Link>
+                <NavLink href="/admin/reexamens">
+                  <ShieldCheck aria-hidden="true" className="size-4" />
+                  <span className={label}>{fr.admin.nav}</span>
+                </NavLink>
               )}
-              <Link
-                href="/compte"
-                className="rounded-md px-2 py-1 text-muted hover:text-accent"
-              >
-                {fr.nav.account}
-              </Link>
+              <NavLink href="/compte">
+                <span
+                  aria-hidden="true"
+                  className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-strong text-[0.7rem] font-bold text-white dark:text-slate-950"
+                >
+                  {initials(user.displayName ?? user.email)}
+                </span>
+                <span className={label}>{fr.nav.account}</span>
+              </NavLink>
               <form action={logoutAction}>
                 <button
                   type="submit"
-                  className="rounded-md px-2 py-1 text-muted hover:text-accent"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-muted transition hover:bg-sunken hover:text-ink"
                 >
-                  {fr.nav.logout}
+                  <LogOut aria-hidden="true" className="size-4" />
+                  <span className={label}>{fr.nav.logout}</span>
                 </button>
               </form>
             </>
           ) : (
             <>
-              <Link
-                href="/connexion"
-                className="rounded-md px-2 py-1 text-muted hover:text-accent"
-              >
-                {fr.nav.login}
-              </Link>
+              <NavLink href="/connexion">
+                <LogIn aria-hidden="true" className="size-4" />
+                <span className={label}>{fr.nav.login}</span>
+              </NavLink>
               <Link
                 href="/inscription"
-                className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-white hover:bg-accent-strong dark:text-slate-950"
+                className="ml-1 inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 font-semibold text-white shadow-[0_8px_20px_-8px] shadow-accent/60 transition hover:bg-accent-strong dark:text-slate-950"
               >
                 {fr.nav.register}
+                <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </>
           )}
@@ -118,31 +120,73 @@ async function Header() {
   );
 }
 
-function Footer() {
+function initials(name: string) {
+  const parts = name
+    .replace(/@.*/, '')
+    .split(/[\s._-]+/)
+    .filter(Boolean);
   return (
-    <footer className="mt-20 border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-faint sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          <strong className="text-muted">{fr.title}</strong> — {fr.tagline}
-        </p>
-        <nav aria-label="Liens légaux" className="flex flex-wrap gap-4">
-          <Link href="/comment-ca-marche" className="hover:text-accent">
-            {fr.footer.about}
+    (parts[0]?.[0] ?? '?') + (parts.length > 1 ? (parts[1]?.[0] ?? '') : '')
+  ).toUpperCase();
+}
+
+function Footer() {
+  const link = 'text-muted transition hover:text-accent';
+  return (
+    <footer className="mt-24 border-t border-line bg-raised/60">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
+        <div>
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 font-display text-lg font-extrabold"
+          >
+            <LogoMark className="size-8" />
+            {fr.title}
           </Link>
-          <Link href="/conditions" className="hover:text-accent">
-            {fr.footer.terms}
-          </Link>
-          <Link href="/confidentialite" className="hover:text-accent">
-            {fr.footer.privacy}
-          </Link>
-          <Link href="/mentions-legales" className="hover:text-accent">
-            {fr.footer.legal}
-          </Link>
+          <p className="mt-3 max-w-sm text-sm text-muted">{fr.footer.pitch}</p>
+          <p className="mt-4 max-w-sm text-xs text-faint">{fr.footer.note}</p>
+        </div>
+        <nav aria-label="Découvrir" className="text-sm">
+          <p className="mb-3 font-semibold text-ink">{fr.footer.discover}</p>
+          <ul className="space-y-2">
+            <li>
+              <Link href="/#parcours" className={link}>
+                {fr.nav.path}
+              </Link>
+            </li>
+            <li>
+              <Link href="/comment-ca-marche" className={link}>
+                {fr.footer.about}
+              </Link>
+            </li>
+            <li>
+              <Link href="/recherche" className={link}>
+                {fr.nav.search}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="Liens légaux" className="text-sm">
+          <p className="mb-3 font-semibold text-ink">{fr.footer.legalTitle}</p>
+          <ul className="space-y-2">
+            <li>
+              <Link href="/conditions" className={link}>
+                {fr.footer.terms}
+              </Link>
+            </li>
+            <li>
+              <Link href="/confidentialite" className={link}>
+                {fr.footer.privacy}
+              </Link>
+            </li>
+            <li>
+              <Link href="/mentions-legales" className={link}>
+                {fr.footer.legal}
+              </Link>
+            </li>
+          </ul>
         </nav>
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-faint">
-        {fr.footer.note}
-      </p>
     </footer>
   );
 }
@@ -150,7 +194,7 @@ function Footer() {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
-      <body className="min-h-screen">
+      <body className="flex min-h-screen flex-col">
         <a
           href="#contenu"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-raised focus:px-3 focus:py-2"
@@ -158,7 +202,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {fr.nav.skip}
         </a>
         <Header />
-        <main id="contenu" className="mx-auto max-w-6xl px-4 py-10">
+        <main
+          id="contenu"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-10"
+        >
           {children}
         </main>
         <Footer />

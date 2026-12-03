@@ -18,6 +18,10 @@ export const fr = {
     privacy: 'Confidentialité',
     terms: 'Conditions d’utilisation',
     about: 'Comment ça marche',
+    discover: 'Découvrir',
+    legalTitle: 'Informations',
+    pitch:
+      'Une plateforme d’apprentissage du développement web où l’IA t’aide à apprendre, et où un oral vérifie ce que tu sais vraiment faire.',
     note: 'Contenus pédagogiques rédigés avec assistance et en attente de relecture humaine.',
   },
   home: {
@@ -46,6 +50,56 @@ export const fr = {
         text: 'Une compétence validée expire. Tu la renouvelles pour garder une preuve à jour de ce que tu sais faire.',
       },
     ],
+    eyebrow: 'Parcours développement web full-stack',
+    heroLead: 'Apprends avec l’IA.',
+    heroAccent: 'Prouve sans elle.',
+    proof: [
+      'Cours complets et exemples exécutables',
+      'Oral chronométré sur ton propre travail',
+      'Validation qui expire, à renouveler',
+    ],
+    stats: {
+      skills: 'compétences',
+      lessons: 'leçons détaillées',
+      challenges: 'défis concrets',
+      domains: 'domaines',
+    },
+    stepsEyebrow: 'La méthode',
+    stepsLead:
+      'Quatre étapes, du premier cours à une compétence que tu peux montrer.',
+    familiesEyebrow: 'Les défis',
+    familiesTitle: 'Quatre façons de prouver ce que tu sais faire',
+    familiesText:
+      'Chaque compétence propose un défi de chaque famille. Comme dans un vrai métier, tu travailles seul, avec l’IA, contre elle ou après elle.',
+    principleTitle: 'L’IA est autorisée pour apprendre, interdite pour prouver',
+    learnTitle: 'Pendant l’apprentissage',
+    learnItems: [
+      'Un tuteur IA répond à tes questions sur chaque leçon',
+      'Des exemples exécutables et des exercices corrigés',
+      'Les défis « avec l’IA » s’y entraînent explicitement',
+    ],
+    proveTitle: 'Pendant l’oral',
+    proveItems: [
+      'Tuteur coupé, minuteur côté serveur, collage désactivé',
+      'Des questions sur ton propre travail, pas sur un cours',
+      'Une note justifiée critère par critère, contestable',
+    ],
+    treeEyebrow: 'Le parcours',
+    ctaTitle: 'Prêt à prouver ce que tu sais faire ?',
+    ctaText:
+      'Crée ton compte, suis les cours à ton rythme et passe ton premier oral quand tu te sens prêt.',
+    mock: {
+      title: 'Oral — Le ticket de caisse',
+      question: 'Question 2 sur 3',
+      examiner:
+        'Dans ta ligne `discount = total * 0.05 * Number(loyaltyCard)`, que vaut `Number(loyaltyCard)` selon la carte, et pourquoi la remise est-elle juste sans if ?',
+      answer:
+        'Number(true) vaut 1 et Number(false) vaut 0 : la remise est multipliée par 0 sans carte…',
+      timer: '2:41',
+      result: 'Compétence validée',
+      score: '9 / 10',
+      tutor: 'Tuteur IA coupé pendant l’oral',
+    },
     treeTitle: 'Le parcours développement web full-stack',
     treeText:
       'Six domaines, des fondations du web jusqu’à une application complète. Chaque compétence débloque les suivantes.',
@@ -54,11 +108,18 @@ export const fr = {
     unavailable:
       'Le parcours est momentanément indisponible. Réessaie dans un instant.',
     prerequisites: 'Prérequis',
+    domain: 'Domaine',
     none: 'Aucun',
     hours: (hours: number) => `${hours} h`,
     lessons: (count: number) => `${count} leçon${count > 1 ? 's' : ''}`,
     upcoming: 'Bientôt disponible',
+    validatedCount: (done: number, total: number) =>
+      `${done} / ${total} validée${done > 1 ? 's' : ''}`,
   },
+  duration: (minutes: number) =>
+    minutes < 60
+      ? `${minutes} min`
+      : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${String(minutes % 60).padStart(2, '0')}` : ''}`,
   states: {
     validated: 'Validée',
     expired: 'À renouveler',
@@ -116,6 +177,24 @@ export const fr = {
     toChallenges: 'Passer aux défis',
     contents: 'Leçons de la compétence',
     solution: 'Solution',
+    copy: 'Copier',
+    copied: 'Copié',
+    languages: {
+      js: 'JavaScript',
+      jsx: 'JSX',
+      ts: 'TypeScript',
+      tsx: 'TSX',
+      html: 'HTML',
+      css: 'CSS',
+      json: 'JSON',
+      yaml: 'YAML',
+      sql: 'SQL',
+      bash: 'Terminal',
+      dockerfile: 'Dockerfile',
+      diff: 'Diff',
+      http: 'HTTP',
+      text: 'Texte',
+    } as Record<string, string>,
     markRead: 'Marquer comme lue',
     read: 'Leçon lue',
     markUnread: 'Marquer comme non lue',
