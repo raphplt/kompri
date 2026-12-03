@@ -1,5 +1,6 @@
 'use client';
 
+import { CheckCircle2, Circle } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { setLessonReadAction } from '../app/actions';
 import { fr } from '../messages/fr';
@@ -28,12 +29,22 @@ export function LessonReadToggle({
       }
       className={
         read
-          ? `${buttonClass.secondary} border-success text-success`
+          ? `${buttonClass.secondary} border-success/50 bg-success-soft text-success`
           : buttonClass.secondary
       }
       title={read ? fr.lesson.markUnread : undefined}
     >
-      {read ? `✓ ${fr.lesson.read}` : fr.lesson.markRead}
+      {read ? (
+        <>
+          <CheckCircle2 aria-hidden="true" className="size-4" />
+          {fr.lesson.read}
+        </>
+      ) : (
+        <>
+          <Circle aria-hidden="true" className="size-4" />
+          {fr.lesson.markRead}
+        </>
+      )}
     </button>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { Mic } from 'lucide-react';
 import { oralViewSchema } from '@kompri/shared';
 import { OralChat } from '../../../components/oral-chat';
 import { Breadcrumbs } from '../../../components/ui';
@@ -39,9 +40,15 @@ export default async function OralPage({
           { label: fr.oral.title },
         ]}
       />
-      <h1 className="mb-8 text-3xl font-extrabold tracking-tight">
-        {fr.oral.title} — {oral.challengeTitle}
-      </h1>
+      <header className="mb-6">
+        <p className="inline-flex items-center gap-2 rounded-full border border-line bg-raised px-3 py-1 text-sm font-semibold text-muted">
+          <Mic aria-hidden="true" className="size-4 text-accent" />
+          {fr.oral.title}
+        </p>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          {oral.challengeTitle}
+        </h1>
+      </header>
       <OralChat initial={oral} />
     </div>
   );

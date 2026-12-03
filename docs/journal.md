@@ -3,6 +3,30 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 3 décembre 2026 — Refonte de l’interface
+
+Le porteur du projet trouvait l’interface « très basique ». Refonte complète du front, sans
+changement d’API ni de parcours :
+
+- Identité : polices auto-hébergées (Inter, Bricolage Grotesque, JetBrains Mono), jetons de
+  couleur clair/sombre, logo, icônes `lucide-react`, en-tête collant et pied de page structuré.
+- Accueil : bandeau d’accroche avec maquette d’oral, chiffres du parcours, méthode, familles de
+  défis, principe « IA pour apprendre, pas pour prouver », carte du parcours par domaine.
+- Compétence et lecteur de leçon : bandeau, anneau de progression, sommaire de leçons, barre de
+  lecture, plan « Sur cette page », blocs de code avec langage et bouton copier, encadrés
+  illustrés.
+- Défi, oral et résultat : consigne et grille numérotée, déroulé en trois étapes ; oral avec
+  avatars, indicateur d’attente, étapes des questions et minuteur circulaire ; résultat avec
+  score en anneau et critères colorés selon le seuil.
+- Tableau de bord (statistiques, prochaine leçon mise en avant, progression par domaine,
+  historique des oraux), pages de connexion en deux colonnes, recherche avec suggestions.
+- Accessibilité : audits axe clair et sombre au vert. Les animations ne jouent plus sur
+  l’opacité (axe mesurait un contraste en cours de fondu) et respectent la réduction des
+  mouvements ; les blocs de code défilants sont atteignables au clavier.
+
+Suite : durcissement de l’image Docker et construction d’image en CI, analyse de l’alignement
+grilles/questions, outil de relecture humaine.
+
 ## 27 novembre 2026 (suite) — Clés de correction retirées du dépôt public
 
 - Le dépôt reste public à la demande du porteur du projet. Les notes d’examinateur des 120

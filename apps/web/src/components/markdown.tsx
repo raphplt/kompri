@@ -7,6 +7,17 @@ import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
 import { fr } from '../messages/fr';
 import { CopyButton } from './copy-button';
+import { slugify } from '../lib/headings';
+import type { ReactNode } from 'react';
+
+const textOf = (node: ReactNode): string =>
+  typeof node === 'string' || typeof node === 'number'
+    ? String(node)
+    : Array.isArray(node)
+      ? node.map(textOf).join('')
+      : node && typeof node === 'object' && 'props' in node
+        ? textOf((node.props as { children?: ReactNode }).children)
+        : '';
 
 interface MdNode {
   type: string;
@@ -110,6 +121,11 @@ function languageOf(node: unknown): string | null {
 }
 
 const components: Components = {
+  h2: ({ children }) => (
+    <h2 id={slugify(textOf(children))} className="scroll-mt-24">
+      {children}
+    </h2>
+  ),
   pre: ({ node, children }) => {
     const language = languageOf(node);
     return (
@@ -125,7 +141,7 @@ const components: Components = {
           </span>
           <CopyButton />
         </figcaption>
-        <pre>{children}</pre>
+        <pre tabIndex={0}>{children}</pre>
       </figure>
     );
   },

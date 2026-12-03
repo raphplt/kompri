@@ -168,6 +168,13 @@ export const fr = {
     domain: 'Domaine',
     lessonsRead: (read: number, total: number) => `${read} / ${total} lues`,
     readMark: 'Lue',
+    continueLesson: 'Continuer le cours',
+    seeChallenges: 'Voir les défis',
+    openChallenge: 'Voir le défi',
+    readingProgress: 'Ta lecture',
+    totalReading: (duration: string) => `${duration} de lecture au total`,
+    challengeCount: (count: number) => `${count} défi${count > 1 ? 's' : ''}`,
+    noPrerequisites: 'Aucun : tu peux commencer directement.',
   },
   lesson: {
     sources: 'Pour aller plus loin',
@@ -176,6 +183,14 @@ export const fr = {
     backToSkill: 'Retour à la compétence',
     toChallenges: 'Passer aux défis',
     contents: 'Leçons de la compétence',
+    onThisPage: 'Sur cette page',
+    position: (position: number, total: number) =>
+      `Leçon ${position} sur ${total}`,
+    endTitle: 'Fin de la leçon',
+    endText:
+      'Marque-la comme lue pour suivre ta progression, puis passe à la suite.',
+    endTextVisitor:
+      'Crée un compte pour suivre ta progression, poser tes questions au tuteur et passer les oraux.',
     solution: 'Solution',
     copy: 'Copier',
     copied: 'Copié',
@@ -232,6 +247,17 @@ export const fr = {
       'Tu n’as pas encore validé les prérequis de cette compétence. Si tu les maîtrises déjà, passe cet oral en positionnement : en cas de réussite, les compétences prérequises compteront comme acquises pour débloquer la suite du parcours.',
     startPlacement: 'Passer l’oral en positionnement',
     estimated: (minutes: number) => `Environ ${minutes} min`,
+    steps: {
+      title: 'Comment ça se passe',
+      work: 'Tu réalises le travail',
+      workText: 'À ton rythme, puis tu le colles ici avec tes explications.',
+      oral: 'Tu passes l’oral',
+      oralText: (questions: number, minutes: number) =>
+        `${questions} questions sur ton travail, ${minutes} min par réponse, sans aide.`,
+      validate: 'Ta compétence est validée',
+      validateText: (percent: number) =>
+        `À partir de ${percent} % des points, avec un retour détaillé par critère.`,
+    },
   },
   oral: {
     title: 'Oral',
@@ -268,6 +294,11 @@ export const fr = {
     tryAgain:
       'Pour retenter, revois les notions signalées puis soumets une nouvelle version de ton travail.',
     transcript: 'Transcription',
+    rules: {
+      tutor: 'Tuteur IA coupé',
+      paste: 'Collage désactivé',
+      timer: 'Minuteur côté serveur',
+    },
     error: 'Une erreur est survenue. Réessaie dans un instant.',
   },
   search: {
@@ -282,6 +313,15 @@ export const fr = {
         ? `Aucune leçon pour « ${query} »`
         : `${n} leçon${n > 1 ? 's' : ''} pour « ${query} »`,
     none: 'Essaie un autre mot ou un terme plus général.',
+    suggestions: 'Exemples de recherches',
+    examples: [
+      'promesse',
+      'flexbox',
+      'jointure',
+      'useEffect',
+      'CSRF',
+      'git rebase',
+    ],
   },
   dashboard: {
     title: 'Tableau de bord',
@@ -304,6 +344,11 @@ export const fr = {
     progress: (done: number, total: number) =>
       `${done} compétence${done > 1 ? 's' : ''} validée${done > 1 ? 's' : ''} sur ${total}`,
     empty: 'Rien ici pour le moment.',
+    ofPath: 'du parcours',
+    lessonsStat: 'Leçons lues',
+    passedStat: 'Oraux réussis récemment',
+    quotaStat: (hours: number) => `Oraux restants sur ${hours} h`,
+    byDomain: 'Progression par domaine',
     oralStatus: {
       active: 'En cours',
       grading_failed: 'Notation à relancer',
@@ -334,6 +379,16 @@ export const fr = {
     resetDone: 'Ton mot de passe a été changé : connecte-toi avec le nouveau.',
     newPassword: 'Nouveau mot de passe',
     hasAccount: 'Déjà un compte ?',
+    loginLead: 'Content de te revoir. Reprends là où tu t’étais arrêté.',
+    shell: {
+      title: 'Apprends avec l’IA. Prouve sans elle.',
+      learn:
+        'Des cours complets et sourcés, avec un tuteur IA pour chaque leçon.',
+      oral: 'Un oral chronométré sur ton propre travail, noté critère par critère.',
+      renew:
+        'Des compétences validées qui expirent, pour garder un niveau réel.',
+      note: 'Pendant l’oral, le tuteur est coupé.',
+    },
     consent:
       'En créant un compte, tu acceptes les conditions d’utilisation et le traitement de tes travaux et oraux pour t’évaluer, comme décrit dans la politique de confidentialité.',
     errors: {

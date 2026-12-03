@@ -40,7 +40,7 @@ function OralMockup() {
       className="relative mx-auto w-full max-w-md select-none"
     >
       <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-accent/25 via-accent/5 to-glow/20 blur-2xl" />
-      <div className="rise rounded-3xl border border-line bg-raised p-5 shadow-[var(--shadow-lift)]">
+      <div className="slide-in rounded-3xl border border-line bg-raised p-5 shadow-[var(--shadow-lift)]">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wide text-faint uppercase">
@@ -112,7 +112,7 @@ function OralMockup() {
           {m.tutor}
         </div>
       </div>
-      <div className="rise rise-delay-2 absolute right-2 -bottom-8 flex items-center gap-3 rounded-2xl border border-success/30 bg-raised px-4 py-3 shadow-[var(--shadow-lift)] sm:-right-6 lg:-right-10">
+      <div className="slide-in slide-delay-2 absolute right-2 -bottom-8 flex items-center gap-3 rounded-2xl border border-success/30 bg-raised px-4 py-3 shadow-[var(--shadow-lift)] sm:-right-6 lg:-right-10">
         <span className="grid size-9 place-items-center rounded-full bg-success-soft text-success">
           <Trophy className="size-5" />
         </span>
@@ -178,7 +178,7 @@ export default async function Home({
       <section className="bleed aurora relative -mt-10 overflow-hidden border-b border-line/60">
         <div className="dot-grid pointer-events-none absolute inset-0 opacity-60" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pt-16 pb-24 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
-          <div className="rise">
+          <div className="slide-in">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-raised/80 px-3.5 py-1.5 text-sm font-semibold text-accent shadow-sm backdrop-blur">
               <Sparkles aria-hidden="true" className="size-4" />
               {fr.home.eyebrow}
@@ -238,16 +238,13 @@ export default async function Home({
             {stats.map(({ value, label, icon: Icon }) => (
               <div
                 key={label}
-                className="flex items-center gap-3 bg-raised px-5 py-5"
+                className="flex flex-col-reverse bg-raised px-5 py-5"
               >
-                <Icon aria-hidden="true" className="size-5 text-accent" />
-                <div>
-                  <dt className="sr-only">{label}</dt>
-                  <dd className="font-display text-3xl leading-none font-extrabold tabular-nums">
-                    {value}
-                  </dd>
-                  <dd className="mt-1 text-sm text-muted">{label}</dd>
-                </div>
+                <dt className="mt-1 pl-8 text-sm text-muted">{label}</dt>
+                <dd className="flex items-center gap-3 font-display text-3xl leading-none font-extrabold tabular-nums">
+                  <Icon aria-hidden="true" className="size-5 text-accent" />
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -271,9 +268,11 @@ export default async function Home({
               >
                 <div className="flex items-center justify-between">
                   <IconBubble icon={Icon} />
-                  <span className="font-display text-4xl font-extrabold text-line">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
+                  <span
+                    aria-hidden="true"
+                    data-step={String(index + 1).padStart(2, '0')}
+                    className="font-display text-4xl font-extrabold text-line before:content-[attr(data-step)]"
+                  />
                 </div>
                 <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">

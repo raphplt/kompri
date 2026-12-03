@@ -161,26 +161,25 @@ h3,
   color: transparent;
 }
 
-@keyframes rise {
+/* Movement only: content stays fully opaque, so contrast never dips. */
+@keyframes slide-in {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
-.rise {
-  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.slide-in {
+  animation: slide-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.rise-delay-1 {
+.slide-delay-1 {
   animation-delay: 0.08s;
 }
-.rise-delay-2 {
+.slide-delay-2 {
   animation-delay: 0.16s;
 }
-.rise-delay-3 {
+.slide-delay-3 {
   animation-delay: 0.24s;
 }
 
@@ -194,6 +193,36 @@ h3,
 }
 .pulse-ring {
   animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@keyframes typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: none;
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: typing 1.2s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.3s;
 }
 
 @media (prefers-reduced-motion: reduce) {

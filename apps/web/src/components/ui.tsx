@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import {
   Bot,
   CheckCircle2,
+  ChevronRight,
   CircleDashed,
   Clock3,
   Hammer,
@@ -123,7 +124,10 @@ export function SectionHeader({
   );
 }
 
-/** Circular progress, labelled for assistive technologies. */
+/**
+ * Circular progress. With a label it is exposed as an image; without one it is
+ * decorative and its children carry the accessible information.
+ */
 export function ProgressRing({
   value,
   max,
@@ -137,7 +141,7 @@ export function ProgressRing({
   max: number;
   size?: number;
   stroke?: number;
-  label: string;
+  label?: string;
   tone?: 'accent' | 'success' | 'warning' | 'danger';
   children?: ReactNode;
 }) {
@@ -154,8 +158,7 @@ export function ProgressRing({
     <div
       className="relative inline-grid shrink-0 place-items-center"
       style={{ width: size, height: size }}
-      role="img"
-      aria-label={label}
+      {...(label ? { role: 'img', 'aria-label': label } : {})}
     >
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle
@@ -359,9 +362,10 @@ export function Breadcrumbs({
         {items.map((item, index) => (
           <li key={index} className="flex items-center gap-1.5">
             {index > 0 && (
-              <span aria-hidden="true" className="text-line">
-                /
-              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className="size-3.5 text-faint/70"
+              />
             )}
             {item.href ? (
               <Link href={item.href} className="hover:text-accent">
