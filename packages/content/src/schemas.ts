@@ -30,6 +30,11 @@ export const lessonFrontMatterSchema = z
     summary: z.string().min(1),
     durationMinutes: z.number().int().min(5).max(120),
     sources: z.array(sourceSchema).max(8).default([]),
+    /** Set by `pnpm review:import` when a trainer approves the lesson as is. */
+    humanReview: z
+      .object({ reviewer: z.string().min(1), date: z.iso.date() })
+      .strict()
+      .optional(),
   })
   .strict();
 

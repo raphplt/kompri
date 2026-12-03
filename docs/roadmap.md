@@ -24,7 +24,8 @@ Contenu (parcours « développement web full-stack élémentaire ») :
 - ✅ Arbre de 30 compétences réparties en 6 domaines
 - ✅ Cours complets pour les 30 compétences : 152 leçons (~439 000 mots), 120 défis
 - ✅ Relecture d’exactitude indépendante de chaque cours, liens sources vérifiés
-- ⏳ Relecture par des formateurs humains (hors portée de l’automatisation)
+- ✅ Kit de relecture hors ligne pour les formateurs (`pnpm review:kit`, import des avis)
+- ⏳ Relecture par des formateurs humains (à organiser par le porteur du projet)
 
 Application :
 
@@ -71,7 +72,8 @@ Application :
   Sonnet 5.5 retenu, 48/48 verdicts conformes, 0 faux positif ([mesures](evaluations.md))
 - ✅ Robustesse des appels : nouvelles tentatives, effort explicite, coût des réponses
   inutilisables compté
-- ⏳ Relecture humaine des références
+- ⏳ Relecture humaine des références : outil prêt (notation à l’aveugle, import, rapport
+  d’écarts), relecteurs à trouver
 - ✅ Plafond mensuel de dépense IA (20 $ en production, soit moins de 20 €)
 - ✅ Défenses contre l’injection de consignes et les réponses assistées : contenu de
   l’apprenant transmis comme données, minuteur côté serveur, tuteur coupé pendant l’oral ; le

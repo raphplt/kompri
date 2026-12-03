@@ -14,6 +14,9 @@ export const referenceSchema = z.object({
   submission: z.string().min(1),
   transcript: z.array(turnSchema).min(4),
   humanReview: z.enum(['pending', 'reviewed']),
+  /** Set by `pnpm review:import`: the expected grade is then the reviewer's. */
+  reviewedBy: z.string().min(1).optional(),
+  reviewedAt: z.iso.date().optional(),
   /**
    * `exact`: the deterministic mock must reproduce the expected grade (plumbing
    * check run in CI). `report`: a realistic oral the mock cannot judge; it is

@@ -23,7 +23,9 @@
     "e2e": "playwright test",
     "evals:questions": "pnpm --filter @kompri/evals questions:live",
     "content:lock": "pnpm --filter @kompri/content lock",
-    "content:unlock": "pnpm --filter @kompri/content unlock"
+    "content:unlock": "pnpm --filter @kompri/content unlock",
+    "review:kit": "pnpm --filter @kompri/evals review:kit",
+    "review:import": "pnpm --filter @kompri/evals review:import"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

@@ -150,9 +150,30 @@ Format de `challenges.yaml` :
 
 ## Relecture
 
-Le contenu rédigé par une IA porte le statut de relecture humaine en attente dans la
+Le contenu rédigé par une IA porte le statut de relecture humaine en attente dans le
 journal de projet. Une relecture d’exactitude indépendante vérifie chaque leçon : code
 exécuté ou raisonné, affirmations comparées aux sources, liens contrôlés.
+
+La relecture par un formateur se fait avec un kit hors ligne, sans compte ni serveur :
+
+1. `pnpm review:kit --skills js-basics,web-security` produit une page HTML autonome dans
+   `packages/evals/private/` (sans `--skills`, tout le parcours ; `--all` inclut ce qui est
+   déjà relu ; `--out` choisit le fichier). Avec `KOMPRI_CONTENT_KEY`, le kit contient aussi
+   les oraux de référence privés et les notes d’examinateur : il est alors **confidentiel** et
+   ne s’envoie qu’à un relecteur de confiance.
+2. Le formateur ouvre la page dans son navigateur, donne pour chaque leçon un avis (« à publier
+   telle quelle », « corrections mineures », « corrections importantes ») et un commentaire,
+   puis note chaque oral de référence critère par critère, **sans voir la note attendue**. Ses
+   réponses restent dans le navigateur ; il télécharge un fichier JSON à renvoyer.
+3. `pnpm review:import <fichier.json>` ajoute `humanReview: { reviewer, date }` à l’en-tête des
+   leçons approuvées telles quelles, remplace la note attendue des références par celle du
+   formateur (`humanReview: reviewed`, `reviewedBy`, `reviewedAt`, verdict recalculé par la
+   règle de la plateforme) et écrit à côté du fichier un rapport Markdown : leçons à corriger
+   avec les commentaires, et écarts avec les notes que les références attribuaient.
+4. Corriger les leçons signalées, puis `pnpm content:validate`, `pnpm evals` et, si des
+   références privées ont changé, `pnpm content:lock` avant le commit.
+
+Une leçon corrigée après approbation doit être relue de nouveau : retirer son `humanReview`.
 
 ## Clés de correction : privées
 

@@ -3,6 +3,21 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 3 décembre 2026 (suite) — Kit de relecture pour les formateurs
+
+- `pnpm review:kit` produit une page HTML autonome : un formateur y relit les leçons (avis
+  et commentaire) et note les oraux de référence critère par critère, à l’aveugle, avec le
+  verdict recalculé par la règle de la plateforme. Sauvegarde dans le navigateur, export JSON.
+- `pnpm review:import` reporte les avis dans les sources YAML et Markdown (lecteur et date
+  pour les leçons approuvées, note humaine et statut `reviewed` pour les références) et
+  produit un rapport des corrections et des écarts.
+- Le kit qui contient les références privées est confidentiel et n’est jamais commité.
+- Dépendances : `unified` et les extensions `remark`/`rehype` pour rendre les leçons hors du
+  site, sans HTML brut.
+
+Pour le porteur du projet : trouver un ou deux formateurs, leur envoyer un kit par domaine,
+puis importer leurs fichiers.
+
 ## 3 décembre 2026 (suite) — Règle de réussite et alignement des grilles
 
 - Analyse hors ligne (détail dans `docs/evaluations.md`) : avec le seul seuil de 70 %,

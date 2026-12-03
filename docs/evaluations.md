@@ -15,6 +15,16 @@ correspondent plus au dernier rapport archivé : modifier une consigne impose un
 mesure réelle. La sonde des questions (`pnpm evals:questions`) est archivée avec les références
 privées chiffrées, car ses questions visent les défauts à trouver.
 
+## Relecture humaine des références
+
+Le kit de relecture (`pnpm review:kit`, voir `docs/content-guide.md`) fait noter les oraux de
+référence par un formateur, à l’aveugle : la note attendue n’est pas affichée. L’import
+remplace la note de l’équipe par celle du formateur, marque la référence
+`humanReview: reviewed` et liste les écarts. Le désaccord entre l’équipe et un formateur est
+lui-même une mesure : une référence dont le verdict change était une mauvaise référence.
+Seules les références `reviewed` mesurent une fiabilité au sens d’une évaluation humaine ;
+les rapports indiquent le statut de chaque référence.
+
 ## 3 décembre 2026 — Alignement des grilles et des questions (analyse sans appel)
 
 Analyse hors ligne des 120 grilles et du dernier rapport réel, sans nouvel appel payant.
