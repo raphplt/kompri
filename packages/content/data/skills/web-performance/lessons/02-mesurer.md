@@ -147,14 +147,23 @@ au moins six.
 
 Ouvre les outils de développement (F12), onglet **Network** (Réseau), puis recharge.
 
+:::note[Les noms des menus changent]
+Les outils de développement de Chrome évoluent à chaque version : un onglet peut être
+renommé ou déplacé, un profil de réseau remplacé. Les noms cités ici sont ceux des versions
+récentes, en anglais. S’ils diffèrent chez toi, cherche la fonction équivalente : elle
+existe presque toujours sous un autre nom.
+
+:::
+
 ### Deux réglages indispensables
 
 - **Disable cache** : tant que les outils sont ouverts, le navigateur ignore son cache.
   Tu vois ainsi la page comme un **premier visiteur**. Décoche-le pour étudier une
   **visite répétée** (leçon 5).
-- **Throttling** (limitation) : le menu propose des profils comme *Fast 4G*, *Slow 4G*,
-  *3G* et *Offline*. Il ralentit artificiellement le réseau. Choisis *Slow 4G* et
-  recharge : la photo met maintenant de longues secondes à arriver.
+- **Throttling** (limitation) : un menu de profils prédéfinis ralentit artificiellement
+  le réseau (dans les versions récentes : *Fast 4G*, *Slow 4G*, *3G*, *Offline*). Choisis
+  un profil lent comme *Slow 4G* et recharge : la photo met maintenant de longues secondes
+  à arriver.
 
 ### Lire la liste des requêtes
 
@@ -206,9 +215,9 @@ de 400 ms au chargement (`heavy-widget.js`) et une de 300 ms au clic.
 
 Sous la trace, les onglets **Bottom-up** (quelles fonctions consomment le plus de temps au
 total), **Call tree** (quelles activités racines provoquent le travail) et **Event log**
-(les activités dans l’ordre) aident à trouver le coupable. L’onglet **Insights**, à
-gauche, propose des diagnostics : requête qui bloque le rendu, découverte tardive de
-l’image LCP, décalages et leurs causes.
+(les activités dans l’ordre) aident à trouver le coupable. Dans les versions récentes, un
+volet **Insights** placé à côté de la trace propose des diagnostics : requête qui bloque le
+rendu, découverte tardive de l’image LCP, décalages et leurs causes.
 
 ## Lighthouse
 
@@ -418,7 +427,7 @@ MDN :
 | Type d’entrée               | Chrome, Edge | Firefox        | Safari          |
 | --------------------------- | ------------ | -------------- | --------------- |
 | `largest-contentful-paint`  | oui          | oui (122+)     | oui (26.2+)     |
-| `event` (Event Timing)      | oui          | oui            | oui (26.2+)     |
+| `event` (Event Timing)      | oui          | oui (`interactionId` : 144+) | oui (26.2+) |
 | `layout-shift`              | oui          | non            | non             |
 | `longtask`                  | oui          | non            | non             |
 
@@ -566,8 +575,8 @@ Construis le laboratoire, puis :
    pèse quelques kilo-octets (sauf la police, environ 150 Kio). Dans Chromium, elle est
    demandée en dernier, avec la priorité `Low`, puis passe à `High` quand le navigateur
    constate qu’elle est visible (avec les grandes lignes, la colonne Priority montre les
-   deux valeurs). Avec *Slow 4G*, sa phase *Content Download* dure plusieurs dizaines de
-   secondes pour 3 Mo.
+   deux valeurs). Avec *Slow 4G* (de l’ordre de 1,5 Mbit/s), sa phase *Content Download*
+   dure une vingtaine de secondes pour un peu plus de 3 Mo.
 2. La tâche dure environ 400 ms, **pas** 1 600 ms : la boucle de `heavy-widget.js` s’arrête
    quand `performance.now()` a avancé de 400 ms, quelle que soit la vitesse du processeur.
    C’est une limite de la simulation : un vrai calcul (un tri, un rendu) serait, lui,
@@ -613,8 +622,8 @@ if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
 
 Sur `slow.html`, la console affiche d’abord une tâche d’environ 400 ms (bloquante 350 ms),
 puis une de 300 ms à chaque clic. Ce total ressemble au TBT de Lighthouse, mais ce n’en est
-pas un : le TBT ne compte que de la fin du FCP jusqu’à ce que la page devienne
-interactive, et avec un processeur simulé plus lent.
+pas un : le TBT ne compte que du FCP jusqu’au moment où la page devient interactive, et
+avec un processeur simulé plus lent.
 
 :::
 

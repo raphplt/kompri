@@ -95,8 +95,9 @@ temps d’affichage se décompose en quatre parties, et chacune a ses coupables.
 Retiens surtout la deuxième ligne : **une image que le navigateur ne voit pas dans le HTML
 ne peut pas être demandée tôt**. Une image de fond déclarée dans un fichier CSS n’est
 découverte qu’après le téléchargement et l’analyse de ce fichier ; une image insérée par
-un composant JavaScript, qu’après l’exécution du script ; une image en `loading="lazy"`,
-qu’après le calcul de la mise en page. La leçon 3 montre comment corriger chaque cas.
+un composant JavaScript, qu’après l’exécution du script ; une image en `loading="lazy"` est
+ignorée par le préchargement anticipé du navigateur et n’est demandée qu’une fois
+l’élément créé et sa position connue. La leçon 3 montre comment corriger chaque cas.
 
 Si l’élément LCP est un bloc de texte, le problème vient plutôt du rendu bloqué (CSS,
 scripts) ou de la **police** : si le navigateur attend une police web pour dessiner le
@@ -273,6 +274,11 @@ une page est jugée « bonne » pour un indicateur si **75 % des visites** au mo
 le seuil. On parle du **75e centile** (ou p75), calculé séparément pour les mobiles et
 les ordinateurs.
 
+Ces seuils et la règle du 75e centile ne sont pas une norme du W3C : ce sont des
+**conventions** fixées par l’équipe Chrome de Google, qui pilote le programme Web Vitals,
+et devenues la référence commune des outils de mesure. Elles peuvent évoluer, comme
+l’a montré le remplacement de FID par INP.
+
 Pourquoi pas la moyenne ? Parce qu’elle mélange tout et qu’une poignée de valeurs extrêmes
 la déforme. Pourquoi pas la médiane ? Parce qu’elle déclarerait « bonne » une page lente
 pour près de la moitié des visiteurs. Le 75e centile oblige à soigner aussi les visiteurs
@@ -335,7 +341,7 @@ tu regardes.
 Conséquence importante pour l’INP : il **exige un vrai utilisateur** qui interagit. Un
 outil de laboratoire qui charge la page sans cliquer ne peut pas le mesurer ; Lighthouse
 utilise à la place le **TBT** (*Total Blocking Time*), la somme des parties des tâches
-longues qui dépassent 50 ms pendant le chargement. Un TBT élevé annonce un risque d’INP
+longues qui dépassent 50 ms pendant le chargement, à partir du premier affichage (FCP). Un TBT élevé annonce un risque d’INP
 élevé, mais ce n’est pas la même mesure.
 
 ## Pièges et idées reçues

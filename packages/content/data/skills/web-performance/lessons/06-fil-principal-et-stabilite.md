@@ -29,9 +29,12 @@ repères.
 Rappel de la compétence sur l’asynchrone : la boucle d’événements exécute **une tâche
 jusqu’au bout**, puis les microtâches, puis met éventuellement à jour l’affichage. Une
 **tâche longue** est une tâche qui occupe le fil principal **plus de 50 ms**. Pourquoi 50 ?
-Pour qu’une interaction reçoive une réponse visible en moins de 100 ms environ, il faut
-que le navigateur puisse s’intercaler régulièrement ; au-delà, l’utilisateur perçoit un
-retard.
+Une réponse en moins de 100 ms environ paraît immédiate. Si aucune tâche ne dépasse 50 ms,
+un clic qui tombe pendant l’une d’elles attend au plus 50 ms, et il reste à peu près
+50 ms pour le traiter et afficher le résultat. Ce seuil est une **convention** proposée
+par l’équipe Chrome et reprise par l’API Long Tasks du W3C, pas une limite technique.
+Le seuil « bon » de l’INP (200 ms) est plus tolérant, car il compte toute la durée de
+l’interaction, affichage compris.
 
 Une tâche longue dégrade l’INP de deux façons :
 
@@ -184,8 +187,8 @@ batched : 4.1 ms
 
 Même résultat final, cent fois plus rapide : **toutes les lectures d’abord, toutes les
 écritures ensuite**. Le panneau Performance signale ces recalculs forcés : des blocs
-violets *Layout* sous ta fonction, marqués d’un triangle rouge, et une ligne *Forced
-reflow* dans l’onglet Insights.
+violets *Layout* sous ta fonction, marqués d’un triangle rouge, et, dans les versions
+récentes, un diagnostic *Forced reflow* dans le volet Insights.
 
 ### Animer sans mise en page
 

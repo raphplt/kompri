@@ -3,6 +3,20 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 6 décembre 2026 (suite) — Cours « Performance web »
+
+- Six leçons et quatre défis : Core Web Vitals, mesure (outils du navigateur, Lighthouse,
+  `PerformanceObserver`, mesure de terrain), images et polices, chargement du CSS et du
+  JavaScript, cache HTTP et compression avec Express 5, fil principal et stabilité de la mise
+  en page. Chiffres obtenus par exécution (Lighthouse, Chromium, curl) et présentés comme des
+  exemples, puisqu’ils varient d’une machine à l’autre.
+- Relecture indépendante : laboratoires reconstruits dans Chromium, chaque défaut du défi
+  CONTRE_IA prouvé (compression placée après les routes, cache immuable sur le HTML, course
+  entre scripts `async`…). Corrections : seuils présentés comme conventions de l’équipe
+  Chrome et non comme norme, libellés des outils de développement rendus robustes, scénario
+  du défi SANS_IA rendu cohérent avec la leçon de mesure, justification des 50 ms.
+- `express-server` ajouté aux prérequis : les exemples reposent sur un serveur Express.
+
 ## 6 décembre 2026 (suite) — Cours « Tester une interface »
 
 - Six leçons et quatre défis sur une application fil rouge (Vite, React, Express) : Vitest

@@ -141,10 +141,12 @@ format, cela donne la version corrigée du laboratoire :
 ```
 
 - Chaque `<source>` répète `srcset` **et** `sizes` : ils ne s’héritent pas de l’`<img>`.
-- `sizes` décrit la largeur réelle d’affichage. Ici, `main` mesure au plus 60rem avec 1rem
-  de marge intérieure de chaque côté (et `box-sizing: border-box`) : l’image occupe 58rem
-  sur un grand écran, la largeur de la fenêtre moins 2rem sinon. Un `sizes` faux pousse le
-  navigateur à choisir une image trop grande ou trop petite.
+- `sizes` décrit la largeur réelle d’affichage. La feuille de style corrigée ajoute
+  `box-sizing: border-box` à `main` : il mesure alors au plus 60rem, marge intérieure de
+  1rem comprise de chaque côté, et l’image occupe 58rem sur un grand écran, la largeur de
+  la fenêtre moins 2rem sinon. (Avec la feuille de `slow.css`, sans cette règle, l’image
+  occuperait 60rem sur un grand écran : `sizes` doit suivre ton CSS réel.) Un `sizes` faux
+  pousse le navigateur à choisir une image trop grande ou trop petite.
 - `width` et `height` donnent les **proportions** et évitent le décalage de mise en page
   (leçon 6).
 
@@ -157,8 +159,9 @@ Dans Chromium, avec une fenêtre de 412 pixels et un DPR de 1,75, cette page té
 
 Le navigateur ne télécharge pas tout en même temps : il attribue une **priorité** à chaque
 requête. Les feuilles de style de `<head>` sont prioritaires ; les images démarrent en
-priorité basse, puis montent quand le navigateur constate, après la mise en page, qu’elles
-sont visibles. Voici l’ordre des requêtes relevé dans Chromium (fenêtre de 412 pixels, sans
+priorité basse (ou moyenne pour les toutes premières images d’une page dans les versions
+récentes de Chromium), puis montent quand le navigateur constate, après la mise en page,
+qu’elles sont visibles. Voici l’ordre des requêtes relevé dans Chromium (fenêtre de 412 pixels, sans
 cache) :
 
 ```text
@@ -196,8 +199,11 @@ servir pour les images d’un carrousel qui ne sont pas encore affichées.
 ### Jamais `loading="lazy"` sur l’image LCP
 
 `loading="lazy"` demande au navigateur d’attendre de savoir si l’image est proche de la
-zone visible : il doit donc d’abord calculer la mise en page. Pour une image en bas de
-page, c’est parfait. Pour l’image principale, c’est un retard garanti. Règle pratique :
+zone visible : le préchargeur (voir plus bas) l’ignore, et la requête ne part qu’une fois
+l’élément créé par l’analyseur et sa position connue. Pour une image en bas de page,
+c’est parfait. Pour l’image principale, c’est un retard à coup sûr inutile, et souvent
+important : sur `slow.html`, elle part après le script bloquant au lieu de partir dès
+l’arrivée du HTML (voir l’ordre des requêtes ci-dessus). Règle pratique :
 `loading="lazy"` pour tout ce qui est sous la ligne de flottaison, jamais pour ce qui est
 visible à l’ouverture. Il fonctionne aussi sur les `<iframe>` (vidéos intégrées, cartes),
 qui sont souvent très lourdes.
@@ -276,17 +282,20 @@ de secours, remplacé dès que la police arrive), puis **échec** (la police de 
 | `block`    | court (3 s recommandées)   | infini               | Texte invisible jusqu’à 3 s : à réserver à de petits textes indispensables (icônes en police) |
 | `swap`     | extrêmement court (≤ 100 ms) | infini             | Texte lisible tout de suite, remplacé quand la police arrive     |
 | `fallback` | extrêmement court          | court (3 s recommandées) | Comme `swap`, mais une police trop tardive n’est plus appliquée |
-| `optional` | extrêmement court          | aucun                | La police n’est utilisée que si elle est prête pour le premier affichage |
+| `optional` | aucun ou presque (au choix du navigateur) | aucun | La police n’est utilisée que si elle est disponible pour le premier affichage du texte ; sinon, la police de secours reste jusqu’au bout |
 
 Les durées sont celles **recommandées** par la norme ; chaque navigateur les fixe.
 
-- `swap` est le choix habituel pour le texte courant quand la police fait partie de
-  l’identité du site : le texte est lisible immédiatement. Le prix : un changement de
-  police visible, qui peut décaler la mise en page (leçon 6).
+- `swap` affiche le texte immédiatement, puis le redessine dans la bonne police. Le prix :
+  un changement de police visible, qui peut décaler la mise en page (leçon 6). En pratique,
+  c’est la valeur la plus répandue, y compris pour le texte courant ; la norme, elle, la
+  recommande plutôt pour de courts textes (un titre, un nom de marque) et conseille
+  `fallback` ou `optional` pour le texte courant.
 - `optional` est le meilleur choix pour la stabilité quand la police est un simple
   agrément : la norme précise qu’une police `optional` ne doit **jamais** faire « sauter »
   la page. À la première visite sur une connexion lente, le visiteur verra la police de
-  secours ; aux visites suivantes, la police sera en cache et utilisée.
+  secours ; le navigateur peut continuer à télécharger la police, qui sera alors en cache
+  et utilisée aux visites suivantes.
 
 ### Précharger la police critique
 
@@ -509,8 +518,8 @@ commence sous la ligne de flottaison ; (d) la deuxième image d’un carrousel, 
 départ ; (e) une image de fond CSS qui est l’élément LCP.
 
 :::solution
-(a) Rien : il est petit et visible ; `lazy` le retarderait pour rien, `high` ne ferait pas
-passer l’image principale avant lui. (b) `fetchpriority="high"`, surtout pas `lazy` : c’est
+(a) Rien : il est petit et visible ; `lazy` le retarderait pour rien, et `high` le ferait
+concurrencer l’image principale, la seule qui mérite cette priorité. (b) `fetchpriority="high"`, surtout pas `lazy` : c’est
 l’élément LCP. (c) `loading="lazy"` : elles ne servent que si l’utilisateur défile, et
 chacune avec `width` et `height`. (d) `fetchpriority="low"`, ou `loading="lazy"` si elle est
 placée hors de la zone visible : elle ne doit pas concurrencer la première image. (e) Un

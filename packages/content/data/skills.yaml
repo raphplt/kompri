@@ -144,11 +144,12 @@
 
 - id: web-performance
   domain: frontend
-  status: draft
+  status: published
   title: Performance web
   description: Mesurer et améliorer la vitesse perçue d’une page.
   estimatedHours: 6
-  prerequisites: [css-layout-responsive, js-async, http-in-depth]
+  prerequisites:
+    [css-layout-responsive, js-async, http-in-depth, express-server]
   objectives:
     - Expliquer les indicateurs Core Web Vitals (LCP, INP, CLS) et ce qui les dégrade.
     - Mesurer une page avec les outils du navigateur et Lighthouse, et interpréter le résultat.

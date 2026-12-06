@@ -22,9 +22,9 @@ téléchargement soit plus léger.
 Tu connais déjà les bases, vues dans la compétence HTTP : `Cache-Control` avec `max-age`,
 `no-cache`, `no-store`, `private` et `public`, la revalidation avec `ETag` et
 `If-None-Match` qui renvoie `304 Not Modified`, et l’idée qu’un fichier dont le nom change
-à chaque version peut être gardé très longtemps. Tu sais aussi qu’`express.static` envoie
-par défaut `Cache-Control: public, max-age=0`. Nous allons construire une vraie stratégie
-à partir de ces briques.
+à chaque version peut être gardé très longtemps. Ajoutons un fait propre à Express :
+`express.static` envoie par défaut `Cache-Control: public, max-age=0`, avec un `ETag` et
+un `Last-Modified`. Nous allons construire une vraie stratégie à partir de ces briques.
 
 ## Le problème : fraîcheur ou mise à jour, il faut choisir… ou pas
 
@@ -382,8 +382,8 @@ Keep-Alive: timeout=5
 Transfer-Encoding: chunked
 ```
 
-- Brotli est choisi, bien que `zstd` soit annoncé : la version 1.8 de `compression` ne
-  propose que `br`, `gzip` et `deflate`, avec une préférence pour `br`.
+- Brotli est choisi, bien que `zstd` soit annoncé : la version 1.8.2 de `compression`,
+  utilisée ici, ne propose que `br`, `gzip` et `deflate`, avec une préférence pour `br`.
 - `Content-Length` disparaît : la taille compressée n’est pas connue d’avance, la réponse
   est envoyée par morceaux (`Transfer-Encoding: chunked`).
 - La feuille d’exemple, très répétitive, passe de 32 375 à 551 octets. Sur du code réel,

@@ -57,8 +57,9 @@
       largeur sur mobile et sur 600 pixels CSS au plus à partir de 48rem.
     - `harbour.ttf` pèse 240 Kio ; le site est uniquement en français.
     - `vendor.js` (une bibliothèque) est utilisé par `app.js`. `reviews-carousel.js`
-      (180 Kio) anime les avis clients en bas de page ; il exécute environ 350 ms de calcul
-      au démarrage sur un téléphone moyen.
+      (180 Kio) anime les avis clients en bas de page ; il s’initialise juste après le
+      premier affichage de la page et exécute alors environ 350 ms de calcul d’un seul
+      tenant sur un téléphone moyen.
     - `app.js` charge les horaires avec `fetch('/api/hours')` puis insère dans
       `#opening-hours` un bandeau `<p class="hours-banner">` d’une à deux lignes.
     - Le serveur Express sert tout `public/` avec `express.static(publicDir)` (réglages par
@@ -75,8 +76,8 @@
       LCP 6,1 s | INP 340 ms | CLS 0,21
 
     Console d’un observateur PerformanceObserver (une visite, réseau limité) :
-      tâche longue : 352 ms, à 2810 ms
       LCP candidat : 3650 ms (h1 )
+      tâche longue : 352 ms, à 3710 ms
       décalage : 0.1520 (total 0.1520)
       LCP candidat : 8870 ms (img https://boulangerie.example/img/vitrine.jpg)
       décalage : 0.0870 (total 0.2390)
