@@ -3,6 +3,14 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 6 décembre 2026 (fin) — Clôture de la branche de travail
+
+- Toute la branche de travail est sur `main`.
+- Les consignes des agents rédacteur et relecteur, jusqu’ici hors du dépôt, sont versionnées
+  dans `docs/agents-contenu.md` pour qu’une nouvelle session reprenne la même méthode.
+- Suite possible : vérification visuelle de l’interface avec 34 compétences, mise en ligne
+  d’une bêta (hébergeur à choisir), nouvelle mesure payante de l’examinateur (sur accord).
+
 ## 6 décembre 2026 (suite) — Cours « Temps réel : SSE et WebSocket » ; Jalon 9 terminé
 
 - Six leçons et quatre défis sur un fil rouge de quartier (chat et tableau de bord) :

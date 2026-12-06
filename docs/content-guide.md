@@ -158,6 +158,8 @@ Format de `challenges.yaml` :
 Le contenu rédigé par une IA porte le statut de relecture humaine en attente dans le
 journal de projet. Une relecture d’exactitude indépendante vérifie chaque leçon : code
 exécuté ou raisonné, affirmations comparées aux sources, liens contrôlés.
+Les consignes données aux agents rédacteur et relecteur sont dans
+[agents-contenu.md](agents-contenu.md).
 
 La relecture par un formateur se fait avec un kit hors ligne, sans compte ni serveur :
 
