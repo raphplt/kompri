@@ -1,0 +1,517 @@
+- id: realtime-sans-ia
+  family: SANS_IA
+  title: Le tableau du marché du samedi
+  summary: Diffuser en Server-Sent Events l’occupation des stands d’un marché, et l’afficher en direct avec EventSource.
+  estimatedMinutes: 60
+  instructions: |
+    Le samedi, le comité de quartier installe un marché sur la place des Tilleuls. Les
+    bénévoles indiquent depuis leur téléphone si un stand est occupé ou libre, et un écran
+    dans le hall de la mairie doit afficher l’état de tous les stands **en direct**, sans
+    rechargement. Fais ce travail **sans aide d’IA**, avec les leçons de la compétence si
+    besoin.
+
+    Projet de départ : Node.js 24, modules ES, `npm install express@5`. Les données sont
+    gardées en mémoire ; recopie-les telles quelles dans `server.js` :
+
+    ```js
+    const stalls = [
+      { id: 1, name: 'Primeur', occupied: false },
+      { id: 2, name: 'Fromager', occupied: false },
+      { id: 3, name: 'Boulanger', occupied: true },
+      { id: 4, name: 'Fleuriste', occupied: false },
+      { id: 5, name: 'Apiculteur', occupied: false },
+    ];
+    ```
+
+    Travail demandé :
+
+    1. **Le flux** `GET /api/stalls/stream`, en Server-Sent Events, avec les en-têtes
+       nécessaires. Dès l’ouverture, il envoie `retry: 10000`, puis un événement de type
+       `snapshot` dont les données sont la liste complète des stands en JSON.
+    2. **La mise à jour** `PATCH /api/stalls/:id`, avec un corps JSON
+       `{ "occupied": true }` ou `{ "occupied": false }`. Réponses : `404` si le stand
+       n’existe pas, `400` si `occupied` n’est pas un booléen, sinon `200` avec le stand
+       modifié. Chaque modification est diffusée à tous les écrans ouverts sous la forme d’un
+       événement de type `stall` qui contient le stand modifié en JSON.
+    3. **Le cycle de vie** : le serveur garde la liste des réponses ouvertes, la nettoie quand
+       un écran se déconnecte, et envoie un commentaire SSE toutes les 15 secondes.
+    4. **La page** `public/index.html` et `public/app.js` (servis par `express.static`) :
+       un `EventSource` affiche la liste des stands avec « libre » ou « occupé », la met à
+       jour à chaque événement `stall`, et affiche un état de connexion qui distingue
+       « connecté », « reconnexion en cours » et « connexion fermée ». Aucun `innerHTML`
+       pour afficher les données.
+    5. **Trois questions**, à traiter en quelques phrases chacune :
+       - pourquoi SSE plutôt que l’interrogation périodique ou WebSocket pour cet écran ?
+       - le serveur redémarre pendant le marché : que fait l’écran, et pourquoi n’a-t-on pas
+         besoin ici de `id` ni de `Last-Event-ID` ?
+       - que se passerait-il au fil de la journée si l’on retirait le nettoyage à la
+         déconnexion ?
+
+    Vérifie ton serveur avec `curl -N http://localhost:3000/api/stalls/stream` dans un
+    terminal, et des requêtes `PATCH` dans un autre, par exemple
+    `curl -s -X PATCH --json '{"occupied":true}' http://localhost:3000/api/stalls/2`.
+  deliverable: |
+    Colle `server.js` et `public/app.js` complets, la sortie du terminal `curl -N` après deux
+    modifications de stands, la réponse à un `PATCH` invalide et à un `PATCH` vers un stand
+    inexistant, puis tes réponses aux trois questions.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: technique-choice
+        description: Justifie le choix de SSE par rapport à l’interrogation périodique et à WebSocket.
+        maxScore: 2
+        levels:
+          - score: 0
+            description: Ne sait pas justifier le choix, ou affirme que WebSocket est toujours préférable.
+          - score: 1
+            description: Cite le sens unique des échanges sans parler de coût, de reconnexion ni d’infrastructure.
+          - score: 2
+            description: Compare sens des échanges, coût des requêtes inutiles, reconnexion automatique et compatibilité HTTP, et mentionne la limite des connexions en HTTP/1.1.
+      - id: sse-format
+        description: Produit et explique un flux SSE correct (en-têtes, champs, ligne vide, JSON).
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Flux incorrect (mauvais Content-Type, res.json ou res.send dans la route) ou incapable d’expliquer le format.
+          - score: 1
+            description: Flux fonctionnel mais explications approximatives sur les champs ou la ligne vide finale.
+          - score: 2
+            description: Explique Content-Type, Cache-Control, flushHeaders, les champs event, data, retry et le rôle de la ligne vide.
+          - score: 3
+            description: Explique aussi pourquoi le JSON protège des sauts de ligne et ce qu’un commentaire change (ou non) chez le client.
+      - id: connection-lifecycle
+        description: Gère et explique connexions, déconnexions et reconnexions.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Aucun nettoyage à la déconnexion, ou ne sait pas ce que déclenche req.on('close').
+          - score: 1
+            description: Nettoie la liste mais ne sait pas expliquer la reconnexion du navigateur ni le rôle du commentaire.
+          - score: 2
+            description: Explique le nettoyage, le commentaire de maintien, le délai retry et pourquoi l’instantané rend Last-Event-ID inutile ici.
+          - score: 3
+            description: Distingue aussi les erreurs qui provoquent une reconnexion de celles qui arrêtent l’EventSource (statut non 200, mauvais type).
+      - id: client-eventsource
+        description: Écrit et explique le client EventSource.
+        maxScore: 2
+        levels:
+          - score: 0
+            description: Utilise onmessage pour des événements nommés, ou innerHTML pour afficher les données.
+          - score: 1
+            description: Client fonctionnel mais ne sait pas expliquer readyState dans l’écouteur error.
+          - score: 2
+            description: Explique addEventListener pour les types nommés, JSON.parse, textContent et la lecture de readyState pour l’état affiché.
+
+- id: realtime-avec-ia
+  family: AVEC_IA
+  title: La discussion de l’immeuble
+  summary: Construire avec une IA une discussion WebSocket robuste et sécurisée, puis en défendre chaque choix.
+  estimatedMinutes: 150
+  instructions: |
+    Tu peux utiliser une IA autant que tu veux pour ce mini-projet. À l’oral, tu devras
+    expliquer chaque ligne sans aide, justifier les choix techniques et modifier ton code en
+    direct.
+
+    Objectif : une discussion en temps réel pour les habitants de la résidence « Les
+    Platanes », avec Node.js 24, Express 5, le paquet `ws` (version 8) et l’API `WebSocket`
+    du navigateur. Pas de Socket.IO ni d’autre bibliothèque temps réel.
+
+    Exigences :
+
+    1. **Un seul port** : Express sert la page et une route `POST /api/login` ; la connexion
+       WebSocket passe par l’événement `upgrade` du serveur HTTP, sur le chemin `/ws`.
+    2. **Identité** : `POST /api/login` reçoit `{ "name": "…" }` (1 à 30 caractères), crée
+       une session en mémoire avec un jeton aléatoire et pose un cookie `HttpOnly`,
+       `SameSite=Lax`. La poignée de main WebSocket est refusée sans session valide.
+       **L’auteur d’un message vient de la session**, jamais du message.
+    3. **Origine** : la poignée de main est refusée si l’en-tête `Origin` n’est pas dans une
+       liste lue dans la variable d’environnement `ALLOWED_ORIGINS`.
+    4. **Messages** : JSON de la forme `{ "type": "chat", "text": "…" }`. Le serveur refuse
+       proprement (sans planter) le JSON invalide, les types inconnus et les textes vides ou
+       de plus de 300 caractères, et limite la taille des messages avec `maxPayload`.
+    5. **Robustesse** : battement de cœur côté serveur (ping et pong) qui coupe les
+       connexions mortes ; reconnexion côté navigateur avec délai exponentiel plafonné et
+       gigue ; affichage d’un état de connexion.
+    6. **Limites** : au plus 3 connexions simultanées par personne, et une limite de débit des
+       messages de ton choix, à justifier.
+    7. **Affichage** sans `innerHTML` pour les données reçues.
+    8. **Tests** avec `node:test` : au moins trois tests automatisés (diffusion d’un message
+       valide, réponse à un JSON invalide sans coupure, refus d’une origine inconnue).
+
+    Conseil : demande à l’IA d’expliquer chaque choix (pourquoi `noServer`, pourquoi vérifier
+    l’origine alors qu’il y a un cookie, pourquoi de la gigue), puis vérifie toi-même chaque
+    affirmation en exécutant le code.
+  deliverable: |
+    Colle les fichiers du serveur, le client du navigateur et le fichier de tests (quelques
+    fichiers courts), la sortie de `node --test`, puis indique en quelques lignes ce que l’IA
+    t’a apporté, ce que tu as corrigé ou vérifié toi-même, et la limite de débit choisie avec
+    sa justification.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: code-ownership
+        description: Explique chaque partie de son code, de la poignée de main à l’affichage, sans aide.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Ne sait pas expliquer des parties essentielles (upgrade, handleUpgrade, diffusion).
+          - score: 1
+            description: Explique le déroulé global mais pas le rôle de upgrade, de noServer ou de readyState.
+          - score: 2
+            description: Explique précisément la poignée de main, le passage à ws, la diffusion et le client.
+          - score: 3
+            description: Explique aussi les choix écartés et ce qu’il a corrigé dans les propositions de l’IA.
+      - id: robustness
+        description: Justifie la gestion des messages invalides, des connexions mortes et de la reconnexion.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Un message invalide peut arrêter le serveur, ou ne sait pas ce que font ping et pong.
+          - score: 1
+            description: Messages invalides gérés, mais battement de cœur ou reconnexion mal expliqués.
+          - score: 2
+            description: Explique try…catch et validation, maxPayload et le code 1009, terminate, délai exponentiel et gigue.
+          - score: 3
+            description: Explique aussi pourquoi la reconnexion se planifie dans close seulement et quand remettre le compteur à zéro.
+      - id: security
+        description: Défend l’authentification, la vérification d’origine, les limites et l’affichage sûr.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Auteur pris dans le message, aucune vérification d’origine, ou affichage par innerHTML.
+          - score: 1
+            description: Contrôles présents mais ne sait pas expliquer le détournement de WebSocket ni pourquoi SameSite ne suffit pas.
+          - score: 2
+            description: Explique session à la poignée de main, CSWSH et liste d’origines exacte, limites de connexions et de débit, textContent.
+          - score: 3
+            description: Discute aussi le jeton dans l’URL, la connexion qui survit à la session et ce qu’un client hors navigateur peut falsifier.
+      - id: modification
+        description: Réalise ou décrit correctement une modification demandée pendant l’oral.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Ne parvient pas à modifier le comportement.
+          - score: 1
+            description: Modification partielle ou qui casse un cas existant.
+          - score: 2
+            description: Modification correcte, vérifiée par un essai ou un test.
+          - score: 3
+            description: Modification correcte, testée automatiquement, avec un cas limite.
+
+- id: realtime-contre-ia
+  family: CONTRE_IA
+  title: Le chat généré du club de quartier
+  summary: Trouver et corriger les failles et les bugs d’un chat WebSocket produit par un assistant.
+  estimatedMinutes: 75
+  instructions: |
+    Le club de quartier a demandé à un assistant « un petit chat en temps réel avec
+    connexion ». Le code ci-dessous fonctionne lors d’une démonstration à deux personnes, et
+    le club veut le mettre en ligne en HTTPS derrière un proxy inverse. Ton travail : le
+    relire comme le ferait un développeur responsable de sa mise en production.
+
+    `server.js` :
+
+    ```js
+    // server.js — chat du club de quartier (Express 5 + ws)
+    import http from 'node:http';
+    import path from 'node:path';
+    import { randomBytes } from 'node:crypto';
+    import express from 'express';
+    import { WebSocketServer } from 'ws';
+
+    const app = express();
+    app.use(express.json());
+    app.use(express.static(path.join(import.meta.dirname, 'public')));
+
+    const sessions = new Map(); // token -> { name }
+
+    function readCookie(req, name) {
+      const match = (req.headers.cookie ?? '').match(new RegExp(`${name}=([^;]+)`));
+      return match ? match[1] : null;
+    }
+
+    app.post('/api/login', (req, res) => {
+      const name = String(req.body?.name ?? '').trim();
+      if (!name) return res.status(400).json({ error: 'Nom obligatoire' });
+      const token = randomBytes(32).toString('hex');
+      sessions.set(token, { name });
+      res.cookie('sid', token, { httpOnly: true, sameSite: 'lax' });
+      res.json({ name });
+    });
+
+    // Le client récupère son jeton pour ouvrir la connexion WebSocket
+    app.get('/api/me', (req, res) => {
+      const token = readCookie(req, 'sid');
+      const session = sessions.get(token);
+      if (!session) return res.status(401).json({ error: 'Non connecté' });
+      res.json({ name: session.name, token });
+    });
+
+    const server = http.createServer(app);
+    const wss = new WebSocketServer({ server, path: '/ws' });
+    const clients = [];
+
+    wss.on('connection', (ws, req) => {
+      const url = new URL(req.url, 'http://localhost');
+      const user = sessions.get(url.searchParams.get('token'));
+      console.log(`Nouvelle connexion : ${req.url}`);
+      if (!user) {
+        ws.close(1008, 'Non authentifié');
+        return;
+      }
+      clients.push(ws);
+
+      ws.on('message', (data) => {
+        const msg = JSON.parse(data);
+        const payload = JSON.stringify({
+          author: msg.author || user.name,
+          text: msg.text,
+          at: Date.now(),
+        });
+        clients.forEach((client) => client.send(payload));
+      });
+    });
+
+    server.listen(3000, () => console.log('Chat du club sur http://localhost:3000'));
+    ```
+
+    `public/index.html` :
+
+    ```html
+    <!doctype html>
+    <html lang="fr">
+      <head>
+        <meta charset="utf-8">
+        <title>Chat du club</title>
+        <script type="module" src="/chat.js"></script>
+      </head>
+      <body>
+        <h1>Chat du club de quartier</h1>
+        <form id="login"><input name="name" placeholder="Ton nom" required><button>Entrer</button></form>
+        <ul id="messages"></ul>
+        <form id="send"><input name="text" placeholder="Message" required><button>Envoyer</button></form>
+      </body>
+    </html>
+    ```
+
+    `public/chat.js` :
+
+    ```js
+    // chat.js — client du chat du club
+    const messages = document.querySelector('#messages');
+    let socket;
+
+    async function connect() {
+      const me = await (await fetch('/api/me')).json();
+      socket = new WebSocket(`ws://${location.host}/ws?token=${me.token}`);
+
+      socket.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        messages.innerHTML += `<li><b>${msg.author}</b> : ${msg.text}</li>`;
+      };
+      socket.onerror = () => connect();
+      socket.onclose = () => connect();
+    }
+
+    document.querySelector('#login').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const name = new FormData(event.target).get('name');
+      await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      connect();
+    });
+
+    document.querySelector('#send').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = event.target.elements.text;
+      socket.send(JSON.stringify({ text: input.value }));
+      input.value = '';
+    });
+    ```
+
+    Travail demandé :
+
+    1. Lance le projet (Node.js 24, `npm install express@5 ws@8`) et observe-le avec deux
+       navigateurs.
+    2. Liste chaque défaut que tu trouves : fichier et ligne, scénario concret qui le
+       déclenche, conséquence, et gravité (critique, importante, mineure). Pense sécurité,
+       robustesse, ressources du serveur et mise en production.
+    3. Propose une version corrigée des trois fichiers, en gardant l’architecture
+       (Express 5, `ws`, API `WebSocket` du navigateur).
+    4. Pour au moins trois défauts, décris comment tu as vérifié la correction (commande,
+       script de test, observation dans le navigateur).
+  deliverable: |
+    Colle ta liste de défauts classée par gravité (fichier, ligne, scénario, conséquence),
+    les trois fichiers corrigés, puis tes vérifications.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: defects-found
+        description: Identifie les défauts réels, y compris ceux qui ne se voient pas en démonstration.
+        maxScore: 3
+      - id: impact-analysis
+        description: Explique la cause technique et la conséquence concrète de chaque défaut, et les hiérarchise.
+        maxScore: 3
+      - id: fix-quality
+        description: Propose des corrections justes et cohérentes entre elles, sans en introduire de nouveaux.
+        maxScore: 3
+      - id: verification
+        description: Démontre par des essais reproductibles que les corrections fonctionnent.
+        maxScore: 2
+
+- id: realtime-apres-ia
+  family: APRES_IA
+  title: Le tableau de bord des collectes
+  summary: Dépanner et faire évoluer un tableau de bord en Server-Sent Events sans le réécrire.
+  estimatedMinutes: 70
+  instructions: |
+    L’association « Quartier solidaire » publie ses points de collecte (lieu et besoins) sur
+    un tableau de bord en direct, consulté par les bénévoles. Le projet a été écrit il y a
+    quelques mois avec une IA et il est en production. Tu dois le dépanner et le faire
+    évoluer **en modifiant le moins de lignes possible**, sans le régénérer.
+
+    `server.js` :
+
+    ```js
+    // server.js — tableau de bord des collectes solidaires du quartier
+    import path from 'node:path';
+    import express from 'express';
+
+    const app = express();
+    app.use(express.json());
+    app.use(express.static(path.join(import.meta.dirname, 'public')));
+
+    const collections = [];
+    let nextId = 1;
+    const clients = []; // flux des collectes
+    const statsClients = []; // flux du compteur
+
+    app.get('/api/collections/stream', (req, res) => {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+      });
+      clients.push(res);
+      console.log(`Flux des collectes ouvert (${clients.length} clients)`);
+    });
+
+    app.get('/api/stats/stream', (req, res) => {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+      });
+      statsClients.push(res);
+    });
+
+    app.post('/api/collections', (req, res) => {
+      const { place, needs } = req.body ?? {};
+      if (typeof place !== 'string' || typeof needs !== 'string' || !place.trim() || !needs.trim()) {
+        return res.status(400).json({ error: 'place et needs sont obligatoires' });
+      }
+      const collection = {
+        id: nextId++,
+        place: place.trim(),
+        needs: needs.trim(),
+        at: new Date().toISOString(),
+      };
+      collections.push(collection);
+
+      for (const client of clients) {
+        client.write(`data: ${collection.place} — ${collection.needs}\n\n`);
+      }
+      for (const client of statsClients) {
+        client.write(`data: ${collections.length}\n\n`);
+      }
+      res.status(201).json(collection);
+    });
+
+    app.listen(3000, () => console.log('Tableau de bord sur http://localhost:3000'));
+    ```
+
+    `public/index.html` :
+
+    ```html
+    <!doctype html>
+    <html lang="fr">
+      <head>
+        <meta charset="utf-8">
+        <title>Collectes solidaires</title>
+        <link rel="stylesheet" href="/style.css">
+        <script type="module" src="/app.js"></script>
+      </head>
+      <body>
+        <h1>Collectes solidaires du quartier</h1>
+        <p>État : <span id="status">connexion…</span> — collectes publiées : <span id="count">?</span></p>
+        <ul id="collections"></ul>
+      </body>
+    </html>
+    ```
+
+    `public/app.js` :
+
+    ```js
+    // app.js — affiche les collectes en direct
+    const list = document.querySelector('#collections');
+    const count = document.querySelector('#count');
+    const status = document.querySelector('#status');
+
+    const collectionsSource = new EventSource('/api/collections/stream');
+    collectionsSource.onopen = () => {
+      status.textContent = 'en direct';
+    };
+    collectionsSource.onerror = () => {
+      status.textContent = 'reconnexion…';
+    };
+    collectionsSource.onmessage = (event) => {
+      const item = document.createElement('li');
+      item.textContent = event.data;
+      list.prepend(item);
+    };
+
+    const statsSource = new EventSource('/api/stats/stream');
+    statsSource.onmessage = (event) => {
+      count.textContent = event.data;
+    };
+    ```
+
+    Les collectes sont publiées par l’outil interne de l’association, par exemple :
+    `curl -s --json '{"place":"Gymnase Jean-Moulin","needs":"Pâtes\nConserves"}' http://localhost:3000/api/collections`.
+
+    Retours de l’équipe :
+
+    1. **Mémoire** : au bout de quelques jours, le journal affiche
+       `Flux des collectes ouvert (4127 clients)` alors qu’une vingtaine de bénévoles
+       seulement utilisent le tableau de bord, et la mémoire du serveur ne cesse d’augmenter.
+    2. **Besoins tronqués** : quand les besoins sont saisis sur plusieurs lignes, seule la
+       première ligne s’affiche.
+    3. **Collectes manquées** : l’hébergeur indique que son proxy ferme toute connexion sans
+       trafic pendant 60 secondes. Les bénévoles voient « reconnexion… » toutes les minutes,
+       et une collecte publiée pendant une reconnexion n’apparaît jamais chez eux.
+    4. **Onglets** : un bénévole qui garde le tableau de bord ouvert dans plusieurs onglets
+       constate qu’à partir du quatrième, la page ne se charge plus du tout.
+    5. **Évolution** : une collecte peut être urgente (`"urgent": true` dans la requête de
+       publication). Elle doit s’afficher en rouge et en gras chez tout le monde.
+
+    Pour chaque point, explique la cause, corrige, et montre une vérification (sortie de
+    `curl -N`, journal du serveur ou observation dans le navigateur).
+  deliverable: |
+    Colle les fichiers modifiés, la liste des lignes modifiées ou ajoutées avec la raison de
+    chaque changement, et une vérification par point.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: diagnosis
+        description: Relie chaque symptôme à sa cause dans le protocole SSE ou dans le code.
+        maxScore: 3
+      - id: stream-fixes
+        description: Corrige le flux (nettoyage, format, reprise, maintien) en expliquant chaque mécanisme.
+        maxScore: 3
+      - id: client-and-feature
+        description: Adapte le client et ajoute l’évolution en restant cohérent avec le protocole.
+        maxScore: 2
+      - id: minimal-change
+        description: Fait évoluer le code existant de façon ciblée, justifiée et vérifiée.
+        maxScore: 2
