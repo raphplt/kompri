@@ -1,0 +1,699 @@
+- id: debugging-sans-ia
+  family: SANS_IA
+  title: La facture n° 103
+  summary: Partir d’une pile d’appels pour trouver la vraie cause d’un plantage, la corriger et la verrouiller par un test, en documentant la démarche.
+  estimatedMinutes: 55
+  instructions: |
+    Une petite boutique génère ses factures avec un script Node.js. Depuis ce matin, le
+    script s’arrête au milieu du lot. Ton travail : trouver la **cause**, la corriger et
+    prouver la correction par un test, **sans aide** (ni IA ni recherche en ligne), en
+    notant ta démarche au fur et à mesure.
+
+    Règles métier :
+
+    - un code promo est **insensible à la casse et aux espaces autour** : `bienvenue ` et
+      `BIENVENUE` désignent le même code ;
+    - un code promo vide signifie « pas de remise » ;
+    - un code promo **inconnu** ne doit jamais être ignoré en silence : la facture n’est
+      pas produite, et l’erreur cite le code saisi.
+
+    `package.json` :
+
+    ```json
+    {
+      "type": "module",
+      "private": true,
+      "scripts": {
+        "test": "node --test"
+      }
+    }
+    ```
+
+    `src/promotions.js` :
+
+    ```js
+    // Codes promo en vigueur
+    const promotions = {
+      BIENVENUE: { rate: 0.1, minimumCents: 0 },
+      FIDELE: { rate: 0.15, minimumCents: 5000 },
+    };
+
+    export function findPromotion(code) {
+      return promotions[code];
+    }
+    ```
+
+    `src/invoice.js` :
+
+    ```js
+    import { findPromotion } from './promotions.js';
+
+    export function formatEuros(cents) {
+      return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
+    }
+
+    function computeDiscount(subtotal, promoCode) {
+      if (promoCode === '') return 0;
+      const promotion = findPromotion(promoCode);
+      if (subtotal < promotion.minimumCents) return 0;
+      return Math.round(subtotal * promotion.rate);
+    }
+
+    export function buildInvoice(order) {
+      const subtotal = order.lines.reduce((sum, line) => sum + line.quantity * line.unitPriceCents, 0);
+      const discount = computeDiscount(subtotal, order.promoCode);
+      return [
+        `Facture n° ${order.id}`,
+        `  Sous-total : ${formatEuros(subtotal)}`,
+        `  Remise     : ${formatEuros(discount)}`,
+        `  Total      : ${formatEuros(subtotal - discount)}`,
+      ].join('\n');
+    }
+    ```
+
+    `invoices.js` :
+
+    ```js
+    import { readFile } from 'node:fs/promises';
+    import { buildInvoice } from './src/invoice.js';
+
+    const orders = JSON.parse(await readFile('orders.json', 'utf8'));
+    for (const order of orders) {
+      console.log(buildInvoice(order));
+    }
+    ```
+
+    `orders.json` :
+
+    ```json
+    [
+      { "id": 101, "promoCode": "", "lines": [{ "quantity": 2, "unitPriceCents": 1250 }] },
+      { "id": 102, "promoCode": "FIDELE", "lines": [{ "quantity": 1, "unitPriceCents": 6000 }] },
+      { "id": 103, "promoCode": "bienvenue ", "lines": [{ "quantity": 3, "unitPriceCents": 990 }] }
+    ]
+    ```
+
+    Sortie de `node invoices.js` avec Node.js 24 :
+
+    ```text
+    Facture n° 101
+      Sous-total : 25,00 €
+      Remise     : 0,00 €
+      Total      : 25,00 €
+    Facture n° 102
+      Sous-total : 60,00 €
+      Remise     : 9,00 €
+      Total      : 51,00 €
+    file:///home/lea/facturation/src/invoice.js:10
+      if (subtotal < promotion.minimumCents) return 0;
+                               ^
+
+    TypeError: Cannot read properties of undefined (reading 'minimumCents')
+        at computeDiscount (file:///home/lea/facturation/src/invoice.js:10:28)
+        at buildInvoice (file:///home/lea/facturation/src/invoice.js:16:20)
+        at file:///home/lea/facturation/invoices.js:6:15
+
+    Node.js v24.21.0
+    ```
+
+    Travail demandé :
+
+    1. **Lis l’erreur** avant de toucher au code : quelle valeur est `undefined`, dans
+       quelle fonction, appelée par qui ? Que t’apprennent les factures affichées avant ?
+    2. **Tiens un journal de débogage** : reproduction, cas minimal, hypothèses au format
+       « si…, alors… », expérience menée pour chacune et résultat (confirmée ou réfutée).
+    3. **Écris d’abord un test** `node:test` dans `test/invoice.test.js` qui reproduit le
+       bug de la facture 103, et un test pour un code inconnu. Montre qu’ils échouent, et
+       explique pourquoi chacun échoue.
+    4. **Corrige la cause** en respectant les règles métier, puis relance toute la suite.
+       Les factures 101 et 102 doivent rester identiques.
+    5. Explique en deux ou trois phrases pourquoi remplacer `promotion.minimumCents` par
+       `promotion?.minimumCents ?? 0` serait une mauvaise correction.
+  deliverable: |
+    Colle ton journal de débogage, le fichier de test, les fichiers modifiés, la sortie de
+    `npm test` avant et après la correction, puis la nouvelle sortie de `node invoices.js`.
+    Termine par ta réponse à la question 5.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: error-reading
+        description: Lit le message et la pile d’appels, et remonte de la ligne qui plante jusqu’à l’origine de la valeur.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Ne sait pas dire quelle valeur est undefined ni où l’erreur est levée.
+          - score: 1
+            description: Situe l’erreur dans computeDiscount mais ne remonte pas plus loin que cette ligne.
+          - score: 2
+            description: Explique la chaîne invoices.js, buildInvoice, computeDiscount, findPromotion, et relie le plantage à la commande 103.
+          - score: 3
+            description: Exploite aussi les factures affichées avant l’erreur et la colonne de la pile, et sait expliquer comment il aurait lu une pile plus longue.
+      - id: method
+        description: Mène une démarche documentée — reproduction, cas minimal, hypothèses vérifiables, un changement à la fois.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Corrige au hasard, sans hypothèse ni trace de ce qui a été essayé.
+          - score: 1
+            description: Journal présent mais hypothèses vagues ou non vérifiées.
+          - score: 2
+            description: Hypothèses au format vérifiable, chacune testée par une expérience précise, avec un cas minimal.
+          - score: 3
+            description: Justifie l’ordre de ses hypothèses, note celles réfutées et explique ce qu’il a écarté et pourquoi.
+      - id: root-cause-fix
+        description: Corrige la cause conformément aux règles métier et distingue cette correction d’un masquage du symptôme.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Masque le symptôme (valeur par défaut, try vide) ou casse les factures 101 et 102.
+          - score: 1
+            description: Corrige la casse ou les espaces, mais un code inconnu est toujours ignoré ou fait planter sans message clair.
+          - score: 2
+            description: Normalise le code et lève une erreur explicite qui cite le code inconnu, au bon endroit.
+          - score: 3
+            description: Explique précisément pourquoi ?? 0 aurait privé des clients de leur remise en silence, et défend l’endroit choisi pour la correction.
+      - id: regression-test
+        description: Écrit un test qui échoue pour la bonne raison avant la correction et passe après.
+        maxScore: 2
+        levels:
+          - score: 0
+            description: Pas de test, ou test écrit après coup sans l’avoir vu échouer.
+          - score: 1
+            description: Test pertinent mais la raison de l’échec initial n’est pas expliquée, ou toute la suite n’est pas relancée.
+          - score: 2
+            description: Explique pourquoi chaque test échouait avant (y compris celui du code inconnu) et montre la suite complète verte après.
+
+- id: debugging-avec-ia
+  family: AVEC_IA
+  title: Les prix collés
+  summary: Construire avec une IA un outil de reproduction qui rend visibles des caractères invisibles, puis corriger une fonction de conversion de prix par les tests.
+  estimatedMinutes: 90
+  instructions: |
+    Tu peux utiliser une IA autant que tu veux. À l’oral, tu devras expliquer chaque ligne
+    de ton outil, de tes tests et de ta correction sans aide, prévoir le résultat de
+    nouvelles entrées et défendre ta démarche.
+
+    Une boutique en ligne laisse ses vendeurs saisir les prix de leurs produits. La fonction
+    de conversion :
+
+    ```js
+    // src/price.js
+    // Convertit un prix saisi par un vendeur (« 12,50 », « 12,50 € », « 1 200 ») en centimes.
+    export function parsePrice(text) {
+      const cleaned = text.replace('€', '').replace(' ', '').replace(',', '.');
+      return Math.round(parseFloat(cleaned) * 100);
+    }
+    ```
+
+    Signalements reçus :
+
+    - « Quand je copie un prix affiché sur notre propre site, par exemple 1 200,00 €, et
+      que je le colle dans le formulaire, le produit est enregistré à 1,00 €. Si je tape le
+      même prix au clavier, ça marche. » (Le site affiche ses prix avec
+      `new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`.)
+    - « J’ai saisi 1 250 000 pour un véhicule, il a été enregistré à 1 250 €. »
+    - « Un vendeur a enregistré un produit à 12 € en tapant 12abc par erreur. »
+
+    Règles attendues pour la nouvelle version :
+
+    - un prix valide est un nombre positif ou nul, avec au plus deux décimales, séparées
+      par une virgule ou un point, éventuellement suivi du symbole `€` ;
+    - les espaces de tout type (espace ordinaire, insécable, fine insécable) sont acceptés
+      comme séparateurs de milliers et autour du prix ;
+    - toute autre saisie (vide, lettres, prix négatif, trois décimales ou plus) lève une
+      `RangeError` dont le message cite la saisie ;
+    - le résultat est un nombre entier de centimes, calculé sans erreur d’arrondi.
+
+    Travail demandé :
+
+    1. **Outil de reproduction** : avec l’aide de l’IA, écris `repro.js`, qui exécute
+       `parsePrice` sur au moins douze entrées (dont des prix produits par
+       `Intl.NumberFormat`) et affiche avec `console.table` : la saisie (avec
+       `JSON.stringify`), les codes de ses caractères, le résultat attendu, le résultat
+       obtenu et un indicateur juste ou faux.
+    2. **Journal** : regroupe les échecs par cause. Pour chaque groupe, une hypothèse au
+       format « si…, alors… », le cas minimal qui la confirme, et ce que l’IA a proposé
+       que tu as dû vérifier, corriger ou refuser.
+    3. **Tests d’abord** : `test/price.test.js` avec `node:test`, qui échoue sur la version
+       actuelle pour chaque cause trouvée.
+    4. **Correction** de `parsePrice`, puis toute la suite et `repro.js` à nouveau.
+
+    Ne colle dans l’IA aucune donnée réelle de la boutique : tes entrées de test suffisent.
+  deliverable: |
+    Colle `repro.js` et sa sortie avant correction, ton journal, `test/price.test.js`, la
+    nouvelle version de `src/price.js`, la sortie de `node --test` avant et après la
+    correction, et la sortie de `repro.js` après. Ajoute quelques lignes sur ce que l’IA
+    t’a apporté et sur ce que tu as vérifié par toi-même.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: reproduction-tool
+        description: Explique son outil de reproduction et ce qu’il rend visible que l’affichage cachait.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Ne sait pas expliquer son script ni ce que montrent les codes des caractères.
+          - score: 1
+            description: Explique le déroulé général mais pas la ligne qui produit les codes ni le rôle de JSON.stringify.
+          - score: 2
+            description: Explique chaque colonne, montre la différence entre le prix tapé et le prix copié (202f, a0) et pourquoi elle est invisible.
+          - score: 3
+            description: Justifie le choix de ses entrées (classes de cas, limites) et propose une entrée supplémentaire révélatrice.
+      - id: hypotheses
+        description: Sépare les causes d’échec et confirme chacune par un cas minimal.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Voit seulement que « certains prix sont faux » sans cause identifiée.
+          - score: 1
+            description: Trouve une cause (par exemple les espaces) mais confond ou ignore les autres.
+          - score: 2
+            description: Distingue espaces spéciaux, remplacement d’une seule occurrence, parseFloat trop tolérant et absence de refus, chacune avec un cas minimal.
+          - score: 3
+            description: Identifie aussi un cas subtil (arrondi binaire de 1,005 × 100, chaîne vide qui donne NaN, prix négatif accepté) et l’explique.
+      - id: fix-and-tests
+        description: Écrit des tests qui échouent pour chaque cause, puis une correction qu’il explique et modifie à la demande.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Ne sait pas expliquer sa correction ou ses tests, ou les tests passaient déjà avant.
+          - score: 1
+            description: Correction qui passe ses tests mais qu’il explique mal, ou qui accepte encore une entrée interdite.
+          - score: 2
+            description: Explique chaque ligne de la correction et de ses tests, y compris le calcul exact des centimes.
+          - score: 3
+            description: Réalise correctement une modification demandée à l’oral (nouveau format accepté ou refusé) en commençant par un test.
+      - id: ai-critique
+        description: Montre un usage critique de l’IA, qui l’aide sans remplacer sa compréhension.
+        maxScore: 2
+        levels:
+          - score: 0
+            description: Ne sait pas dire ce qui vient de l’IA, ou a accepté ses propositions sans les exécuter.
+          - score: 1
+            description: Cite ce que l’IA a apporté mais pas ce qu’il a vérifié.
+          - score: 2
+            description: Donne un exemple précis de proposition de l’IA qu’il a testée, puis corrigée ou refusée, et explique pourquoi.
+
+- id: debugging-contre-ia
+  family: CONTRE_IA
+  title: Le rapport des ventes « réparé »
+  summary: Évaluer une correction proposée par une IA qui fait disparaître un plantage, retrouver la vraie cause et corriger sans rien cacher.
+  estimatedMinutes: 60
+  instructions: |
+    Une boutique produit chaque soir le total des ventes par jour à partir de l’export de
+    sa caisse. Depuis la mise à jour de la caisse, le script plantait. Un développeur a
+    donné l’erreur à un assistant IA, qui a proposé une nouvelle version. Le script ne
+    plante plus, et les tests passent. Ton travail : décider si cette version peut partir
+    en production.
+
+    Règles métier :
+
+    - le rapport donne, pour chaque jour, le **chiffre d’affaires net** : ventes moins
+      remboursements ;
+    - le jour d’une opération est le **jour local de la boutique**, tel qu’il est écrit en
+      tête de la date dans l’export (la caisse écrit l’heure locale avec son décalage) ;
+    - le rapport sert à la comptabilité : une ligne d’export incompréhensible doit **arrêter**
+      le rapport avec un message qui la désigne, car un total faux est pire qu’aucun total ;
+    - la caisse écrit l’export en une seule fois, avant le lancement du script.
+
+    L’erreur d’origine, avec l’ancienne version du script (dans laquelle `dayOf` renvoyait
+    `isoDate.slice(0, 10)`) :
+
+    ```text
+    file:///home/sam/caisse/src/report.js:6
+      return isoDate.slice(0, 10);
+                     ^
+
+    TypeError: Cannot read properties of undefined (reading 'slice')
+        at dayOf (file:///home/sam/caisse/src/report.js:6:18)
+        at computeDailyTotals (file:///home/sam/caisse/src/report.js:12:17)
+        at file:///home/sam/caisse/sales-report.js:5:16
+
+    Node.js v24.21.0
+    ```
+
+    Message de l’assistant :
+
+    > J’ai rendu le script robuste. Les lignes mal formées sont désormais ignorées au lieu
+    > de bloquer tout le rapport, les valeurs manquantes sont remplacées par 0, les dates
+    > sont normalisées au format ISO standard, et la lecture du fichier est réessayée au
+    > cas où la caisse serait encore en train de l’écrire. J’ai mis à jour le test existant
+    > pour refléter la normalisation des dates et ajouté un test pour les lignes invalides.
+    > Tous les tests passent.
+
+    `package.json` : `"type": "module"`, `"private": true`, `"test": "node --test"`.
+
+    `src/report.js` (version de l’assistant) :
+
+    ```js
+    export function formatEuros(cents) {
+      return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
+    }
+
+    export function dayOf(isoDate) {
+      // Normalise toutes les dates au format ISO standard
+      return new Date(isoDate).toISOString().slice(0, 10);
+    }
+
+    export function computeDailyTotals(sales) {
+      const totals = {};
+      for (const sale of sales) {
+        try {
+          const day = dayOf(sale.date);
+          const quantity = Number(sale.quantity) || 0;
+          const unitPrice = Number(sale.unitPriceCents) || 0;
+          totals[day] = (totals[day] ?? 0) + quantity * unitPrice;
+        } catch {
+          // Ligne mal formée : on l'ignore pour ne pas bloquer tout le rapport
+          continue;
+        }
+      }
+      return totals;
+    }
+    ```
+
+    `sales-report.js` (version de l’assistant) :
+
+    ```js
+    import { readFile } from 'node:fs/promises';
+    import { computeDailyTotals, formatEuros } from './src/report.js';
+
+    const file = process.argv[2];
+    let text;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        text = await readFile(file, 'utf8');
+        break;
+      } catch {
+        // Le fichier peut être en cours d'écriture par la caisse : on réessaie
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+
+    const sales = JSON.parse(text);
+    const totals = computeDailyTotals(sales);
+    for (const [day, total] of Object.entries(totals)) {
+      console.log(`${day} : ${formatEuros(total)}`);
+    }
+    console.log(`${sales.length} lignes traitées`);
+    ```
+
+    `test/report.test.js` (version de l’assistant) :
+
+    ```js
+    import { test } from 'node:test';
+    import assert from 'node:assert/strict';
+    import { computeDailyTotals } from '../src/report.js';
+
+    test('additionne les ventes par jour', () => {
+      const sales = [
+        { kind: 'sale', date: '2026-12-01T00:30:00+01:00', quantity: 1, unitPriceCents: 380 },
+        { kind: 'sale', date: '2026-12-01T09:15:00+01:00', quantity: 2, unitPriceCents: 450 },
+        { kind: 'sale', date: '2026-12-02T10:00:00+01:00', quantity: 3, unitPriceCents: 120 },
+      ];
+      assert.deepEqual(computeDailyTotals(sales), {
+        '2026-11-30': 380,
+        '2026-12-01': 900,
+        '2026-12-02': 360,
+      });
+    });
+
+    test('ignore les lignes invalides sans planter', () => {
+      const sales = [
+        { kind: 'sale', date: '2026-12-02T10:00:00+01:00', quantity: 3, unitPriceCents: 120 },
+        { kind: 'refund', refundedAt: '2026-12-02T11:00:00+01:00', amountCents: 120 },
+      ];
+      assert.deepEqual(computeDailyTotals(sales), { '2026-12-02': 360 });
+    });
+    ```
+
+    Export de décembre utilisé pour l’essai, `sales-2026-12.json` :
+
+    ```json
+    [
+      { "kind": "sale", "date": "2026-12-01T00:30:00+01:00", "quantity": 1, "unitPriceCents": 380 },
+      { "kind": "sale", "date": "2026-12-01T09:15:00+01:00", "quantity": 2, "unitPriceCents": 450 },
+      { "kind": "refund", "refundedAt": "2026-12-01T17:40:00+01:00", "amountCents": 450 },
+      { "kind": "sale", "date": "2026-12-02T10:00:00+01:00", "quantity": 3, "unitPriceCents": 120 }
+    ]
+    ```
+
+    Travail demandé :
+
+    1. Exécute la version de l’assistant (`node sales-report.js sales-2026-12.json`,
+       `npm test`) et calcule à la main ce que le rapport **devrait** afficher.
+    2. Explique la **vraie cause** du plantage d’origine, à partir de la pile et des
+       données.
+    3. Liste chaque défaut de la version de l’assistant, code et tests compris : la ligne,
+       le symptôme observé ou possible, la cause, la gravité, et une entrée ou une commande
+       qui le révèle.
+    4. Propose une version corrigée qui respecte les règles métier, avec des tests qui
+       auraient détecté chaque défaut. Garde ce qui était juste dans le code d’origine.
+  deliverable: |
+    Colle la sortie de la version de l’assistant et le rapport attendu calculé à la main,
+    ton explication de la cause d’origine, ta liste de défauts, puis le code corrigé, les
+    tests et leur sortie, et la sortie du rapport corrigé sur l’export de décembre.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: masking-detected
+        description: Montre en quoi la correction proposée fait disparaître le symptôme sans traiter la cause.
+        maxScore: 3
+      - id: root-cause
+        description: Explique la vraie cause du plantage d’origine à partir de la pile et des données.
+        maxScore: 3
+      - id: hidden-defects
+        description: Trouve les autres défauts introduits, y compris ceux qui ne se voient pas sur l’export d’essai.
+        maxScore: 3
+      - id: correct-fix
+        description: Propose une correction conforme aux règles métier, vérifiée par des tests pertinents.
+        maxScore: 3
+
+- id: debugging-apres-ia
+  family: APRES_IA
+  title: La bibliothèque du quartier
+  summary: Dépanner une petite application front et Node.js qui accumule les signalements, dont un bug intermittent, avec les outils de débogage et des tests.
+  estimatedMinutes: 120
+  instructions: |
+    La bibliothèque du quartier propose une page de recherche et de réservation de livres.
+    L’application fonctionne en partie et des lecteurs l’utilisent : tu dois la dépanner
+    **en modifiant le moins possible**, sans la régénérer. Elle se lance avec
+    `npm start`, puis `http://localhost:8000/`.
+
+    `package.json` :
+
+    ```json
+    {
+      "type": "module",
+      "private": true,
+      "scripts": {
+        "start": "node server.js",
+        "test": "node --test"
+      }
+    }
+    ```
+
+    `src/catalog.js` :
+
+    ```js
+    export const books = [
+      { id: 1, title: 'Le Petit Prince', available: true },
+      { id: 2, title: 'Pierre et Jean', available: true },
+      { id: 3, title: 'La Peste', available: false },
+      { id: 4, title: 'Le Parfum', available: true },
+      { id: 5, title: 'Germinal', available: true },
+    ];
+
+    export function searchBooks(list, query) {
+      const text = query.trim().toLowerCase();
+      return list.filter((book) => book.title.toLowerCase().includes(text));
+    }
+
+    export function findBook(list, id) {
+      return list.find((book) => book.id === id);
+    }
+    ```
+
+    `server.js` :
+
+    ```js
+    import { createServer } from 'node:http';
+    import { readFile } from 'node:fs/promises';
+    import { join } from 'node:path';
+    import { books, searchBooks, findBook } from './src/catalog.js';
+
+    const publicDir = join(import.meta.dirname, 'public');
+    const files = {
+      '/': { name: 'index.html', type: 'text/html; charset=utf-8' },
+      '/app.js': { name: 'app.js', type: 'text/javascript; charset=utf-8' },
+    };
+
+    function sendJson(response, status, data) {
+      response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+      response.end(JSON.stringify(data));
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    // Chaque fiche est complétée par le service des couvertures (environ 40 ms par livre)
+    async function withCovers(list) {
+      await wait(40 * list.length);
+      return list.map((book) => ({ ...book, cover: `/covers/${book.id}.jpg` }));
+    }
+
+    const server = createServer(async (request, response) => {
+      const url = new URL(request.url, 'http://localhost');
+
+      if (request.method === 'GET' && url.pathname === '/api/books') {
+        const results = searchBooks(books, url.searchParams.get('q'));
+        sendJson(response, 200, await withCovers(results));
+        return;
+      }
+
+      const reservation = url.pathname.match(/^\/api\/books\/(\d+)\/reservation$/);
+      if (request.method === 'POST' && reservation) {
+        const book = findBook(books, reservation[1]);
+        if (!book) {
+          sendJson(response, 404, { error: 'Livre introuvable' });
+          return;
+        }
+        if (!book.available) {
+          sendJson(response, 409, { error: 'Livre déjà réservé' });
+          return;
+        }
+        book.available = false;
+        sendJson(response, 201, { id: book.id, title: book.title });
+        return;
+      }
+
+      const file = files[url.pathname];
+      if (request.method !== 'GET' || !file) {
+        sendJson(response, 404, { error: 'Introuvable' });
+        return;
+      }
+      response.writeHead(200, { 'Content-Type': file.type });
+      response.end(await readFile(join(publicDir, file.name)));
+    });
+
+    server.listen(8000, () => console.log('Bibliothèque prête : http://localhost:8000/'));
+    ```
+
+    `public/index.html` :
+
+    ```html
+    <!doctype html>
+    <html lang="fr">
+      <head>
+        <meta charset="utf-8" />
+        <title>Bibliothèque du quartier</title>
+        <script type="module" src="app.js"></script>
+      </head>
+      <body>
+        <h1>Bibliothèque du quartier</h1>
+        <label for="search">Rechercher un titre</label>
+        <input id="search" type="search" autocomplete="off" />
+        <ul id="results"></ul>
+        <p id="status" role="status"></p>
+      </body>
+    </html>
+    ```
+
+    `public/app.js` :
+
+    ```js
+    const input = document.querySelector('#search');
+    const list = document.querySelector('#results');
+    const status = document.querySelector('#status');
+
+    async function showBooks(query) {
+      const response = await fetch(`/api/books?q=${encodeURIComponent(query)}`);
+      const books = await response.json();
+      render(books);
+    }
+
+    function render(books) {
+      list.replaceChildren();
+      for (var i = 0; i < books.length; i++) {
+        const item = document.createElement('li');
+        item.textContent = `${books[i].title} `;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Réserver';
+        button.disabled = !books[i].available;
+        button.addEventListener('click', () => reserve(books[i].id));
+        item.append(button);
+        list.append(item);
+      }
+    }
+
+    async function reserve(id) {
+      const response = await fetch(`/api/books/${id}/reservation`, { method: 'POST' });
+      status.textContent = response.ok ? 'Réservation enregistrée.' : 'La réservation a échoué.';
+      await showBooks(input.value);
+    }
+
+    input.addEventListener('input', () => showBooks(input.value));
+    showBooks('');
+    ```
+
+    Signalements :
+
+    1. « Le serveur s’est arrêté deux fois cette semaine, à des moments où personne
+       n’utilisait la page de recherche. » Voici la fin du terminal du serveur, chemins
+       compris :
+
+       ```text
+       file:///home/sam/bibliotheque/src/catalog.js:10
+         const text = query.trim().toLowerCase();
+                            ^
+
+       TypeError: Cannot read properties of null (reading 'trim')
+           at searchBooks (file:///home/sam/bibliotheque/src/catalog.js:10:22)
+           at Server.<anonymous> (file:///home/sam/bibliotheque/server.js:31:21)
+           at Server.emit (node:events:514:28)
+           at parserOnIncoming (node:_http_server:1293:12)
+           at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+       Node.js v24.21.0
+       ```
+
+    2. « Le bouton Réserver ne fait rien. »
+    3. « Parfois, quand je tape vite « pe », la liste affiche des livres qui ne contiennent
+       pas « pe », comme Pierre et Jean. Quand je tape lentement, c’est juste. »
+
+    Travail demandé :
+
+    1. Pour chaque signalement : reproduis-le (étapes précises), dis quel outil t’a donné
+       l’indice décisif (pile d’appels, console, débogueur, onglet Réseau, journaux…),
+       formule l’hypothèse, démontre la cause, puis corrige. Une correction peut révéler un
+       autre problème : traite-le de la même façon.
+    2. Rends le signalement 3 **reproductible à coup sûr** et explique comment.
+    3. Évolution demandée : une erreur imprévue pendant une requête ne doit plus arrêter le
+       serveur. Il répond `500` avec `{"error":"Erreur interne"}` et écrit sur la sortie
+       d’erreur une ligne de journal avec l’heure, la méthode, l’URL et l’erreur complète
+       (pile comprise), sans autre donnée.
+    4. Ajoute `test/catalog.test.js` avec des tests `node:test` qui échouent sur le code
+       d’origine pour chaque défaut de `src/catalog.js`, et passent après correction.
+  deliverable: |
+    Pour chaque problème traité : étapes de reproduction, outil et indice décisif,
+    hypothèse, cause, correction (lignes modifiées) et vérification. Colle ensuite les
+    fichiers modifiés complets, `test/catalog.test.js`, la sortie de `npm test` avant et
+    après correction, et la ligne de journal produite par une erreur simulée (explique
+    comment tu l’as simulée, puis retire la simulation).
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: crash-diagnosis
+        description: Exploite la pile d’appels du serveur pour reproduire et corriger l’arrêt, et ajoute une gestion d’erreur qui journalise sans masquer.
+        maxScore: 3
+      - id: browser-tools
+        description: Diagnostique les problèmes de la page avec la console, le débogueur et l’onglet Réseau, y compris celui que la première correction révèle.
+        maxScore: 3
+      - id: intermittent
+        description: Explique le bug intermittent, le rend reproductible et le corrige.
+        maxScore: 3
+      - id: regression-safety
+        description: Verrouille les corrections par des tests vus en échec, avec des changements ciblés.
+        maxScore: 2
