@@ -142,6 +142,20 @@
     - Partager un état avec un contexte et extraire la logique dans un hook personnalisé.
     - Tester un composant avec une bibliothèque de test orientée utilisateur.
 
+- id: web-performance
+  domain: frontend
+  status: draft
+  title: Performance web
+  description: Mesurer et améliorer la vitesse perçue d’une page.
+  estimatedHours: 6
+  prerequisites: [css-layout-responsive, js-async, http-in-depth]
+  objectives:
+    - Expliquer les indicateurs Core Web Vitals (LCP, INP, CLS) et ce qui les dégrade.
+    - Mesurer une page avec les outils du navigateur et Lighthouse, et interpréter le résultat.
+    - Optimiser les images, les polices et le chargement du CSS et du JavaScript.
+    - Configurer le cache HTTP et la compression des ressources statiques.
+    - Éviter les blocages du fil principal et les décalages de mise en page.
+
 - id: js-basics
   domain: javascript
   status: published
@@ -225,6 +239,20 @@
     - Écrire du code asynchrone lisible avec async et await, gérer les erreurs.
     - Appeler une API HTTP avec fetch, lire le statut et le corps JSON.
     - Gérer chargement, erreur et annulation dans une interface.
+
+- id: debugging
+  domain: javascript
+  status: draft
+  title: Déboguer méthodiquement
+  description: Trouver la cause d’un bug avec méthode plutôt qu’au hasard.
+  estimatedHours: 5
+  prerequisites: [js-dom-events, node-runtime]
+  objectives:
+    - Lire un message d’erreur et une pile d’appels, y compris pour du code asynchrone.
+    - Reproduire un bug, le réduire à un cas minimal et formuler des hypothèses vérifiables.
+    - Utiliser les outils de développement du navigateur — points d’arrêt, pas à pas, réseau.
+    - Déboguer un programme Node.js avec l’inspecteur et des journaux utiles.
+    - Corriger sans régression et retrouver l’origine d’une régression.
 
 - id: typescript-basics
   domain: javascript
@@ -310,6 +338,20 @@
     - Partager des types entre modules sans dupliquer les définitions.
     - Tester un module TypeScript avec node:test.
 
+- id: realtime
+  domain: backend
+  status: draft
+  title: 'Temps réel : SSE et WebSocket'
+  description: Pousser des données du serveur vers le navigateur sans recharger la page.
+  estimatedHours: 6
+  prerequisites: [express-server, js-dom-events]
+  objectives:
+    - Choisir entre interrogation périodique, Server-Sent Events et WebSocket.
+    - Diffuser des événements avec Server-Sent Events depuis Express et EventSource.
+    - Échanger des messages dans les deux sens avec WebSocket côté serveur et navigateur.
+    - Gérer connexions, déconnexions, reconnexion et messages invalides.
+    - Sécuriser une connexion temps réel — authentification, origine, limites.
+
 - id: sql-queries
   domain: data
   status: published
@@ -365,6 +407,20 @@
     - Choisir des cas de test — nominal, limites, erreurs.
     - Tester du code asynchrone et une route HTTP.
     - Utiliser les tests pour corriger un bug sans régression.
+
+- id: frontend-testing
+  domain: quality
+  status: draft
+  title: Tester une interface
+  description: Vérifier une interface comme l’utilise une personne, du composant au parcours.
+  estimatedHours: 6
+  prerequisites: [testing-basics, react-data-forms]
+  objectives:
+    - Choisir le bon niveau de test pour une interface — composant, intégration, bout en bout.
+    - Tester un composant React avec Testing Library en le cherchant par rôle et par texte.
+    - Simuler les interactions et les appels réseau sans tests fragiles.
+    - Écrire des tests de bout en bout avec Playwright.
+    - Automatiser des vérifications d’accessibilité et lire leur rapport.
 
 - id: web-security
   domain: quality

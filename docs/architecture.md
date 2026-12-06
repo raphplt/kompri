@@ -123,6 +123,16 @@ Les mots de passe sont hachés avec scrypt (N = 2^17, r = 8, p = 1) ; un compte 
 15 minutes après 5 échecs ; un compte inconnu coûte le même temps qu’un mot de passe faux.
 En production, le web envoie CSP, HSTS et les en-têtes anti-cadrage et anti-reniflage.
 
+Les exemples JavaScript autonomes des leçons s’exécutent dans le navigateur, jamais dans la
+page : celle-ci charge `/bac-a-sable` dans une iframe `sandbox="allow-scripts"` (origine
+opaque : ni cookies, ni page, ni API). Cette route a sa propre CSP (`default-src 'none'`,
+scripts et workers `blob:` seulement, directive `sandbox`, cadrage par le site seulement) :
+aucune requête réseau n’en sort. Chaque exécution a lieu dans un worker neuf, arrêté au bout
+de 5 secondes, ce qui coupe les boucles infinies sans figer la page. `console` y imite Node.js
+(`apps/web/src/lib/sandbox`, comparé à `util.inspect` par les tests). Une heuristique choisit
+les blocs exécutables ; un test les exécute tous et n’admet une erreur que si la leçon
+l’affiche juste après. Les fragments qui dépendent d’un bloc précédent portent ` ```js norun `.
+
 ## Modèle de données
 
 | Entité                | Rôle et invariants                                                       |

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { sandboxPath, sandboxPolicy } from './src/lib/sandbox/policy';
 import { parseEnvironment, webEnvSchema } from '@kompri/shared/env';
 import { loadEnvironment } from '@kompri/shared/load-env';
 loadEnvironment();
@@ -58,6 +59,16 @@ const config: NextConfig = {
                 },
               ]
             : []),
+        ],
+      },
+      // The code sandbox is framed by the lesson pages; these keys override the above.
+      {
+        source: sandboxPath,
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy', value: sandboxPolicy },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'public, max-age=300' },
         ],
       },
     ];

@@ -194,6 +194,25 @@ export const fr = {
     solution: 'Solution',
     copy: 'Copier',
     copied: 'Copié',
+    run: {
+      run: 'Exécuter',
+      stop: 'Arrêter',
+      edit: 'Modifier',
+      reset: 'Rétablir',
+      editor: 'Code modifiable de l’exemple',
+      output: 'Console',
+      running: 'Exécution…',
+      done: (ms: number) => `Terminé en ${ms} ms`,
+      empty: 'Aucune sortie.',
+      timeout:
+        'Arrêté après 5 secondes : boucle infinie ou minuteur qui ne s’arrête jamais ?',
+      stopped: 'Arrêté.',
+      truncated: 'Sortie tronquée : trop de lignes.',
+      unavailable:
+        'Ton navigateur ne permet pas d’exécuter ce code ici. Copie-le et lance-le avec Node.js.',
+      note: 'Exécuté dans ton navigateur, sans accès au réseau ni à tes fichiers. L’affichage imite celui de Node.js.',
+      frame: 'Bac à sable d’exécution du code',
+    },
     languages: {
       js: 'JavaScript',
       jsx: 'JSX',

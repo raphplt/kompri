@@ -411,7 +411,7 @@ et `:month?` devient `{/:month}`.
 
 ### Oublier de répondre
 
-```js
+```js norun
 app.get('/forgotten', (req, res) => {
   console.log('Requête reçue, mais aucune réponse envoyée');
 });

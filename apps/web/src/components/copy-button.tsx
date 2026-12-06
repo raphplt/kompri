@@ -4,16 +4,17 @@ import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { fr } from '../messages/fr';
 
-/** Copies the code of the enclosing code figure. */
-export function CopyButton() {
+/** Copies `text`, or by default the code of the enclosing code figure. */
+export function CopyButton({ text }: { text?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
       onClick={async (event) => {
-        const code = event.currentTarget
-          .closest('figure')
-          ?.querySelector('pre')?.innerText;
+        const code =
+          text ??
+          event.currentTarget.closest('figure')?.querySelector('pre')
+            ?.innerText;
         if (!code) return;
         try {
           await navigator.clipboard.writeText(code);

@@ -21,6 +21,43 @@ test('a visitor browses the path, a skill and a lesson', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('a visitor runs and edits a lesson example in the sandbox', async ({
+  page,
+}) => {
+  await page.goto('/competences/js-basics/executer-javascript');
+  // The run button turns into "Arrêter": locate the example by position.
+  const runnable = await page
+    .locator('figure')
+    .evaluateAll((figures) =>
+      figures.findIndex((figure) => figure.textContent?.includes('Exécuter')),
+    );
+  const example = page.locator('figure').nth(runnable);
+  await example.getByRole('button', { name: 'Exécuter' }).click();
+  await expect(example.getByRole('status')).toHaveText(/^Terminé en \d+ ms$/);
+  await expect(example.locator('.code-output pre')).toContainText(
+    'Bonjour depuis Node.js',
+  );
+  // Edited code prints like Node.js, and stays away from the network.
+  await example.getByRole('button', { name: 'Modifier' }).click();
+  await example
+    .getByRole('textbox')
+    .fill(
+      "console.log({ list: [1, 2], ok: true });\nawait fetch('/').catch(() => console.log('réseau bloqué'));\nnull.x;",
+    );
+  await example.getByRole('button', { name: 'Exécuter' }).click();
+  const output = example.locator('.code-output pre');
+  await expect(output).toContainText('{ list: [ 1, 2 ], ok: true }');
+  await expect(output).toContainText('réseau bloqué');
+  await expect(output).toContainText(
+    "Uncaught TypeError: Cannot read properties of null (reading 'x')",
+  );
+  await example.getByRole('textbox').fill('while (true) {}');
+  await example.getByRole('button', { name: 'Exécuter' }).click();
+  await expect(example.getByRole('button', { name: 'Arrêter' })).toBeVisible();
+  await example.getByRole('button', { name: 'Arrêter' }).click();
+  await expect(example.getByRole('status')).toHaveText('Arrêté.');
+});
+
 test('a visitor searches the lessons', async ({ page }) => {
   await page.goto('/');
   await page

@@ -186,7 +186,7 @@ jugement au cas par cas, et c’est ce qui la rend fiable.
 Les marqueurs sont numérotés dans l’ordre du tableau de valeurs. Un même marqueur peut être
 réutilisé plusieurs fois dans la requête.
 
-```js
+```js norun
 const r1 = await pool.query(
   'SELECT title, price FROM books WHERE price BETWEEN $1 AND $2 ORDER BY price',
   [10, 20],
@@ -215,7 +215,7 @@ on affiche `error.code` suivi de `error.message` :
 Le marqueur remplace **une valeur entière**. Pour une recherche « contient », on construit le
 motif en JavaScript, et c’est ce motif complet qui devient le paramètre :
 
-```js
+```js norun
 const term = 'phare';
 const r2 = await pool.query('SELECT title FROM books WHERE title ILIKE $1', [`%${term}%`]);
 console.log(r2.rows);
@@ -246,7 +246,7 @@ await pool.query("SELECT id FROM members WHERE email = '$1'", ['bilal@example.co
 `IN ($1)` ne fonctionne pas avec un tableau : il attend des valeurs séparées. On passe un
 **tableau** JavaScript, converti par `pg` en tableau PostgreSQL, et on utilise `= ANY($1)` :
 
-```js
+```js norun
 const r3 = await pool.query('SELECT id, title FROM books WHERE id = ANY($1) ORDER BY id', [[2, 5, 7]]);
 console.log(r3.rows);
 ```
@@ -295,7 +295,7 @@ await pool.query('SELECT title FROM $1', ['books']);
 
 Plus sournois, un tri passé en paramètre ne produit **aucune erreur** :
 
-```js
+```js norun
 const { rows } = await pool.query('SELECT title, price FROM books ORDER BY $1 LIMIT 3', ['price']);
 console.log(rows);
 ```

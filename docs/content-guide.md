@@ -69,6 +69,11 @@ La compétence entière doit couvrir tous ses objectifs déclarés dans `skills.
 - Blocs de code avec langage obligatoire : `html`, `css`, `js`, `jsx`, `ts`, `tsx`, `json`,
   `yaml`, `sql`, `bash`, `dockerfile`, `diff`, `http`, `text`. Pas de HTML brut hors des
   blocs de code : il n’est pas rendu.
+- Les blocs `js` autonomes (avec `console.`, sans `import`, `require`, `process`, DOM, réseau
+  ni test) reçoivent un bouton « Exécuter » : le code tourne dans le navigateur et sa sortie
+  imite Node.js. Un bloc qui prolonge un exemple précédent (il utilise `app`, `pool` ou une
+  fonction définie plus haut) s’écrit ` ```js norun `. Une erreur volontaire est admise si la
+  leçon montre sa sortie juste après ; `pnpm test` vérifie tous les blocs exécutables.
 - Encadrés : `:::note`, `:::tip`, `:::warning` et `:::solution`, fermés par `:::` en début
   de ligne, précédé d’une ligne vide (sinon il serait rattaché à une liste).
   Une solution est repliée par défaut. Un encadré peut avoir un titre :

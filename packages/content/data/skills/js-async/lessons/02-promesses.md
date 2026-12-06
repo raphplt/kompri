@@ -282,7 +282,7 @@ const elapsed = () => `${Math.round((Date.now() - start) / 100) * 100} ms`;
 
 ### `Promise.all` : tout ou rien
 
-```js
+```js norun
 Promise.all([succeedAfter(300, 'profil'), succeedAfter(200, 'commandes')]).then((values) => {
   console.log(`tenue après ${elapsed()} :`, values);
 });
@@ -313,7 +313,7 @@ C’est le bon choix quand toutes les données sont nécessaires (une page qui a
 
 ### `Promise.allSettled` : tout, quoi qu’il arrive
 
-```js
+```js norun
 Promise.allSettled([succeedAfter(300, 'profil'), failAfter(100, 'commandes indisponibles')]).then(
   (results) => {
     console.log(`terminée après ${elapsed()}`);
@@ -343,7 +343,7 @@ panne ne doit pas empêcher l’affichage des autres.
 
 ### `Promise.race` et `Promise.any` : la première
 
-```js
+```js norun
 Promise.race([succeedAfter(400, 'réponse du serveur'), failAfter(200, 'délai dépassé')])
   .then((value) => console.log(`race tenue : ${value}`))
   .catch((error) => console.log(`race rompue après ${elapsed()} : ${error.message}`));
@@ -484,7 +484,7 @@ Les trois problèmes : les `then` sont **imbriqués** ; aucune promesse n’est 
 l’appelant ne peut ni attendre ni enchaîner ; et il n’y a **aucun `catch`**, donc
 `printSummary(7)` provoque un rejet non géré qui arrête Node.js.
 
-```js
+```js norun
 function printSummary(id) {
   return getUser(id)
     .then((user) => {
@@ -537,7 +537,7 @@ const widgets = [
 ```
 
 :::solution
-```js
+```js norun
 Promise.allSettled(widgets.map((widget) => widget.load())).then((results) => {
   const loaded = results.filter((result) => result.status === 'fulfilled').length;
   const failures = results

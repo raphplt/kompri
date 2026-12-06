@@ -3,6 +3,24 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 6 décembre 2026 — Exécuter le code des leçons
+
+Demande du porteur du projet : continuer le contenu, puis les chantiers proposés le
+3 décembre (alignement des grilles et images Docker, déjà faits ; exécution du code dans le
+navigateur). La relecture par des formateurs est abandonnée pour l’instant.
+
+- Environ 300 exemples JavaScript des leçons ont un bouton « Exécuter » ; le code est
+  modifiable et sa sortie (objets, tableaux, `console.table`, erreurs avec leur ligne)
+  s’affiche comme dans Node.js.
+- Isolation : iframe à origine opaque, CSP sans réseau, worker arrêté après 5 secondes.
+  Vérifié de bout en bout sur le build de production (CSP comprise) et audité par axe.
+- L’affichage est un portage réduit de `util.inspect` de Node.js (licence MIT), comparé à
+  l’original sur 41 cas par les tests. L’état d’une promesse n’est pas lisible depuis
+  JavaScript : une promesse s’affiche toujours `Promise { <pending> }`.
+- Douze fragments de leçons, qui dépendent d’un bloc précédent, sont marqués `norun`.
+- Jalon 9 ouvert : quatre nouvelles compétences (débogage, tests d’interface, performance
+  web, temps réel), rédigées et relues une à une.
+
 ## 3 décembre 2026 (suite) — Kit de relecture pour les formateurs
 
 - `pnpm review:kit` produit une page HTML autonome : un formateur y relit les leçons (avis

@@ -60,11 +60,14 @@ export function lintMarkdown(
       continue;
     }
     if (fenceMatch) {
-      const language = fenceMatch[3]!.trim();
+      const [language = '', ...flags] = fenceMatch[3]!.trim().split(/\s+/);
       if (!(codeLanguages as readonly string[]).includes(language))
         issues.push(
           `${at}: code block language must be one of ${codeLanguages.join(', ')}`,
         );
+      // `norun` keeps a JavaScript fragment out of the in-browser runner.
+      if (flags.length && (language !== 'js' || flags.join(' ') !== 'norun'))
+        issues.push(`${at}: the only code block option is "norun", on js`);
       openFence = { marker: fenceMatch[2]!, line: index + 1 };
       continue;
     }

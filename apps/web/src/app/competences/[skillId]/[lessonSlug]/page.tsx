@@ -166,7 +166,7 @@ export default async function LessonPage({ params }: Props) {
           </p>
         </header>
 
-        <Markdown source={lesson.body} className="max-w-[72ch]" />
+        <Markdown source={lesson.body} className="max-w-[72ch]" runnable />
 
         {lesson.sources.length > 0 && (
           <section className="mt-14 max-w-[72ch] rounded-2xl border border-line bg-raised p-6">

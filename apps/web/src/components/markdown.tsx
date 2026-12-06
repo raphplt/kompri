@@ -6,7 +6,9 @@ import { common } from 'lowlight';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
 import { fr } from '../messages/fr';
+import { CodeRunner } from './code-runner';
 import { CopyButton } from './copy-button';
+import { isRunnable } from '../lib/sandbox/runnable';
 import { slugify } from '../lib/headings';
 import type { ReactNode } from 'react';
 
@@ -109,25 +111,37 @@ function remarkCallouts() {
   };
 }
 
-/** Language of a fenced block, from the `language-xx` class of its code. */
-function languageOf(node: unknown): string | null {
-  const code = (
-    node as { children?: { properties?: { className?: unknown } }[] }
-  )?.children?.[0];
+interface HastNode {
+  type: string;
+  value?: string;
+  children?: HastNode[];
+  properties?: { className?: unknown };
+  data?: { meta?: unknown };
+}
+
+/** Language, info string and raw text of a fenced block, from its `code` child. */
+function codeOf(node: unknown) {
+  const code = (node as HastNode | undefined)?.children?.[0];
   const classes = code?.properties?.className;
   const list = Array.isArray(classes) ? classes.map(String) : [];
   const match = list.find((c) => c.startsWith('language-'));
-  return match ? match.slice('language-'.length) : null;
+  const text = (n: HastNode): string =>
+    n.type === 'text' ? (n.value ?? '') : (n.children ?? []).map(text).join('');
+  return {
+    language: match ? match.slice('language-'.length) : null,
+    meta: typeof code?.data?.meta === 'string' ? code.data.meta : null,
+    text: code ? text(code).replace(/\n$/, '') : '',
+  };
 }
 
-const components: Components = {
+const baseComponents: Components = {
   h2: ({ children }) => (
     <h2 id={slugify(textOf(children))} className="scroll-mt-24">
       {children}
     </h2>
   ),
-  pre: ({ node, children }) => {
-    const language = languageOf(node);
+  pre: function CodeFigure({ node, children }) {
+    const { language } = codeOf(node);
     return (
       <figure className="code-figure not-prose">
         <figcaption className="code-header">
@@ -163,13 +177,31 @@ const components: Components = {
   ),
 };
 
+/** Lessons offer to run their standalone JavaScript examples. */
+const runnableComponents: Components = {
+  ...baseComponents,
+  pre: (props) => {
+    const { language, meta, text } = codeOf(props.node);
+    const CodeFigure = baseComponents.pre as (p: typeof props) => ReactNode;
+    if (!isRunnable(language, text, meta)) return CodeFigure(props);
+    return (
+      <CodeRunner code={text} label={fr.lesson.languages.js!}>
+        <pre tabIndex={0}>{props.children}</pre>
+      </CodeRunner>
+    );
+  },
+};
+
 /** Renders trusted course Markdown. Raw HTML is never interpreted. */
 export function Markdown({
   source,
   className = '',
+  runnable = false,
 }: {
   source: string;
   className?: string;
+  /** Offer to run standalone JavaScript examples in the browser sandbox. */
+  runnable?: boolean;
 }) {
   return (
     <div className={`prose max-w-none ${className}`}>
@@ -185,7 +217,7 @@ export function Markdown({
             },
           ],
         ]}
-        components={components}
+        components={runnable ? runnableComponents : baseComponents}
         skipHtml
       >
         {source}

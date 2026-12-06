@@ -377,7 +377,7 @@ Dans la version vulnérable, le message `syntax error at or near "eau"` affiché
 confirme l’injection et guide l’attaquant. Côté API, journalise l’erreur détaillée pour toi,
 et renvoie au client un message générique :
 
-```js
+```js norun
 app.use((error, req, res, next) => {
   console.error(error); // détail dans les journaux du serveur
   res.status(500).json({ error: 'Erreur interne' }); // rien d’exploitable pour le client

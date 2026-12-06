@@ -73,7 +73,7 @@ describe('restricted Markdown dialect', () => {
   it('accepts the documented syntax', () => {
     expect(
       lintMarkdown(
-        '## Titre\n\n```js\nconst a = `<b>`;\n```\n\n:::solution[Corrigé]\nTexte `<div>`\n:::\n',
+        '## Titre\n\n```js\nconst a = `<b>`;\n```\n\n```js norun\napp.get();\n```\n\n:::solution[Corrigé]\nTexte `<div>`\n:::\n',
         { allowCallouts: true },
       ),
     ).toEqual([]);
@@ -82,6 +82,8 @@ describe('restricted Markdown dialect', () => {
   it.each([
     ['# Titre', 'level-1'],
     ['```\ncode\n```', 'language'],
+    ['```css norun\na {}\n```', 'norun'],
+    ['```js run\ncode\n```', 'norun'],
     ['```js\ncode', 'unclosed code'],
     [':::danger\nx\n:::', 'unknown callout'],
     [':::note\nx', 'unclosed'],

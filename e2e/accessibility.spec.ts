@@ -40,6 +40,28 @@ for (const path of publicPages) {
   });
 }
 
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`the code runner has no WCAG A/AA violation (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/competences/js-basics/executer-javascript');
+    // The run button turns into "Arrêter": locate the example by position.
+    const runnable = await page
+      .locator('figure')
+      .evaluateAll((figures) =>
+        figures.findIndex((figure) => figure.textContent?.includes('Exécuter')),
+      );
+    const example = page.locator('figure').nth(runnable);
+    await example.getByRole('button', { name: 'Modifier' }).click();
+    await example
+      .getByRole('textbox')
+      .fill("console.log('ok');\nconsole.error(new Error('ko').message);");
+    await example.getByRole('button', { name: 'Exécuter' }).click();
+    await expect(example.getByRole('status')).toHaveText(/Terminé/);
+    await audit(page);
+  });
+
 test('learner pages have no WCAG A/AA violation', async ({ page }) => {
   await page.goto('/inscription');
   await page.getByLabel('Prénom ou pseudonyme').fill('Alex');

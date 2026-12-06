@@ -503,7 +503,7 @@ curl -s 'http://localhost:3000/convert?from=EUR&to=USD'
 Pour chacune des requêtes `GET /api/items`, `GET /api/items?stop=yes`, `GET /about` et
 `GET /api/other`, donne les chiffres affichés par le serveur et la réponse reçue.
 
-```js
+```js norun
 app.use((req, res, next) => {
   console.log('1');
   next();

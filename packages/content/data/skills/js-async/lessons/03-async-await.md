@@ -392,7 +392,7 @@ const getPrice = (productId) => wait(200, prices[productId]);
 ```
 
 :::solution
-```js
+```js norun
 async function getCartTotal(userId) {
   const cart = await loadCart(userId);
   const unitPrices = await Promise.all(cart.map((line) => getPrice(line.productId)));
@@ -499,7 +499,7 @@ puisse l’appeler plusieurs fois ; une promesse déjà créée ne peut pas êtr
 Trouve tous les problèmes de ce code, puis corrige-le pour qu’il affiche un bilan exact (envois
 réussis et échecs) même si un envoi échoue.
 
-```js
+```js norun
 async function sendNewsletter(subscribers) {
   subscribers.forEach(async (subscriber) => {
     await sendEmail(subscriber.email);

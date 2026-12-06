@@ -64,7 +64,7 @@ Deuxième ligne
 
 Sans encodage, `readFile` renvoie un **Buffer**, c’est-à-dire les octets bruts :
 
-```js
+```js norun
 const buffer = await readFile('bonjour.txt');
 console.log(buffer);
 ```

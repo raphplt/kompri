@@ -92,6 +92,8 @@ Application :
 - ✅ Recherche plein texte dans les cours (accents et terminaisons ignorés, extraits surlignés)
 - ✅ Tests de bout en bout Playwright en CI, du compte à l’oral validé
 - ✅ Audit d’accessibilité WCAG 2.1 A/AA automatisé (axe), thèmes clair et sombre
+- ✅ Exécution des exemples JavaScript des leçons dans le navigateur (bac à sable isolé,
+  sortie au format Node.js, code modifiable)
 
 ## Jalon 8 — Approfondissements (demandé le 24 novembre 2026)
 
@@ -103,6 +105,15 @@ Six compétences de plus, rédigées puis relues une par une, publiées après r
 - ✅ React : composants et état (`react-fundamentals`) — 6 leçons, 4 défis, relu
 - ✅ React : données, effets et formulaires (`react-data-forms`) — 6 leçons, 4 défis, relu
 - ✅ Déployer et exploiter une application (`deployment`) — 6 leçons, 4 défis, relu
+
+## Jalon 9 — Nouveaux cours (demandé le 6 décembre 2026)
+
+Quatre compétences de plus, rédigées puis relues une par une, publiées après relecture :
+
+- 🚧 Déboguer méthodiquement (`debugging`)
+- ⏳ Tester une interface (`frontend-testing`)
+- ⏳ Performance web (`web-performance`)
+- ⏳ Temps réel : SSE et WebSocket (`realtime`)
 
 ## Hors périmètre sans nouvelle demande
 
