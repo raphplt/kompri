@@ -113,7 +113,7 @@ Quatre compétences de plus, rédigées puis relues une par une, publiées aprè
 - ✅ Déboguer méthodiquement (`debugging`) — 6 leçons, 4 défis, relu
 - ✅ Tester une interface (`frontend-testing`) — 6 leçons, 4 défis, relu
 - ✅ Performance web (`web-performance`) — 6 leçons, 4 défis, relu
-- 🚧 Temps réel : SSE et WebSocket (`realtime`)
+- ✅ Temps réel : SSE et WebSocket (`realtime`) — 6 leçons, 4 défis, relu
 
 ## Hors périmètre sans nouvelle demande
 

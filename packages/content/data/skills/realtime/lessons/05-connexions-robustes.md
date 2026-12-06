@@ -758,13 +758,17 @@ const history = []; // les 20 derniers messages, pour les nouveaux venus
 
 wss.on('connection', (ws) => {
   ws.send(JSON.stringify({ type: 'history', messages: history }));
-  // … le reste inchangé, sauf la diffusion dans l’écouteur message :
-  const message = { ...result.value, at: new Date().toISOString() };
-  history.push(message);
-  if (history.length > 20) {
-    history.shift();
-  }
-  broadcast(message);
+  // … battement de cœur et écouteur error inchangés …
+
+  ws.on('message', (data, isBinary) => {
+    // … contrôle du binaire et validation inchangés …
+    const message = { ...result.value, at: new Date().toISOString() };
+    history.push(message);
+    if (history.length > 20) {
+      history.shift();
+    }
+    broadcast(message);
+  });
 });
 ```
 

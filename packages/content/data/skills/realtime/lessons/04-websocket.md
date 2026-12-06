@@ -98,8 +98,9 @@ plus d’en-têtes, plus de codes de statut**. Les messages sont ce que ton appl
 On utilisera du JSON avec un champ `type`.
 
 Dans les outils de développement de Chrome, une connexion WebSocket apparaît dans l’onglet
-Réseau (filtre **WS**) avec le statut `101`, et son sous-onglet **Messages** affiche chaque
-message envoyé ou reçu.
+Réseau avec le statut `101` (un filtre par type, nommé **WS** ou **Socket** selon la version,
+permet de l’isoler), et le détail de la connexion comporte un onglet **Messages** qui affiche
+chaque message envoyé ou reçu.
 
 ## Le serveur : `ws` branché sur Express
 
@@ -339,8 +340,9 @@ répond, puis la connexion TCP est fermée. La RFC 6455 définit des codes :
 | `1009` | Message trop gros |
 | `1011` | Erreur inattendue du serveur |
 
-Les codes de `3000` à `4999` sont libres pour les bibliothèques et les applications. Depuis
-le navigateur, `close()` n’accepte que `1000` ou un code entre `3000` et `4999`. Essai :
+Les codes de `3000` à `3999` sont réservés aux bibliothèques et frameworks (on les enregistre
+auprès de l’IANA) ; ceux de `4000` à `4999` sont libres pour ton application. Depuis le
+navigateur, `close()` n’accepte que `1000` ou un code entre `3000` et `4999`. Essai :
 
 ```text
 socket.close(1001)        InvalidAccessError: Failed to execute 'close' on 'WebSocket': The close code must be either 1000, or between 3000 and 4999. 1001 is neither.
@@ -355,7 +357,7 @@ trame `close`). Le code `1006` est aussi ce que reçoit le navigateur quand le s
 ## Un client en ligne de commande avec Node.js 24
 
 Node.js 24 fournit un **client** `WebSocket` global, compatible avec celui du navigateur
-(stable depuis Node.js 22.4 d’après la documentation). Pratique pour tester un serveur sans
+(il n’est plus expérimental depuis Node.js 22.4, d’après la documentation). Pratique pour tester un serveur sans
 ouvrir de navigateur :
 
 ```js
@@ -399,8 +401,8 @@ socket.addEventListener('open', () => socket.send('coucou'));
 socket.addEventListener('close', (event) => console.log(`Fermé : code ${event.code}`));
 ```
 
-`node bad.js` affiche `Fermé : code 1006`, et le terminal du serveur (extrait, chemins
-raccourcis) :
+`node bad.js` affiche `Fermé : code 1006`, et le terminal du serveur (extrait : chemins
+raccourcis, pile d’appels tronquée à l’endroit marqué `…`) :
 
 ```text
 Discussion du quartier sur http://localhost:3000
@@ -545,7 +547,8 @@ Quel code le serveur reçoit-il dans son écouteur `close` dans chacun de ces ca
 4. `1006` : aucune trame `close` n’a été échangée. La leçon suivante montre comment détecter
    cette perte plus vite.
 5. Aucun : l’appel lève `InvalidAccessError` dans la page et la connexion reste ouverte.
-   `1008` est réservé au protocole et aux serveurs.
+   La RFC permet aux deux côtés d’envoyer `1008`, mais l’API du navigateur ne laisse la page
+   utiliser que `1000` et les codes de `3000` à `4999`.
 
 :::
 

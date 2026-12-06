@@ -341,7 +341,7 @@
 
 - id: realtime
   domain: backend
-  status: draft
+  status: published
   title: 'Temps réel : SSE et WebSocket'
   description: Pousser des données du serveur vers le navigateur sans recharger la page.
   estimatedHours: 6

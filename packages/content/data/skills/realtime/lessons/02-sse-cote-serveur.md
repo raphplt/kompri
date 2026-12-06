@@ -42,8 +42,9 @@ Tout autre nom de champ est ignoré. L’espace après les deux-points est facul
 `data:test` et `data: test` donnent la même valeur.
 
 Le piège principal est le **saut de ligne dans les données**. Un saut de ligne brut termine
-le champ ; deux sauts de ligne terminent l’événement. Une fonction qui formate un événement
-doit donc découper le texte en lignes :
+le champ ; deux sauts de ligne terminent l’événement. La norme accepte trois fins de ligne :
+`\n`, `\r` et `\r\n`. Une fonction qui formate un événement doit donc découper le texte sur
+chacune d’elles :
 
 ```js
 // Transforme un événement en texte au format SSE
@@ -53,7 +54,7 @@ function formatEvent({ event, id, data }) {
   if (id !== undefined) frame += `id: ${id}\n`;
   // Chaque ligne du texte devient une ligne « data: » : un saut de ligne
   // brut terminerait le champ, et une ligne vide terminerait l’événement
-  for (const line of String(data).split('\n')) {
+  for (const line of String(data).split(/\r\n|\r|\n/)) {
     frame += `data: ${line}\n`;
   }
   return `${frame}\n`; // la ligne vide finale déclenche l’événement
@@ -295,9 +296,9 @@ curl -N http://localhost:3000/api/announcements/stream
 Dans un troisième terminal, publie deux annonces et une annonce invalide :
 
 ```bash
-curl -s --json '{"text":"Marché de Noël samedi, place des Tilleuls"}' http://localhost:3000/api/announcements
-curl -s --json '{"text":"Coupure d’eau rue des Lilas de 9 h à 12 h","urgent":true}' http://localhost:3000/api/announcements
-curl -s --json '{"text":"   "}' http://localhost:3000/api/announcements
+curl -s -w '\n' --json '{"text":"Marché de Noël samedi, place des Tilleuls"}' http://localhost:3000/api/announcements
+curl -s -w '\n' --json '{"text":"Coupure d’eau rue des Lilas de 9 h à 12 h","urgent":true}' http://localhost:3000/api/announcements
+curl -s -w '\n' --json '{"text":"   "}' http://localhost:3000/api/announcements
 ```
 
 ```text
@@ -382,9 +383,10 @@ Quelques détails importants :
 
 La première chose écrite dans le flux est `retry: 5000`. Elle fixe à 5 secondes le délai que
 le navigateur attendra avant de se reconnecter. Sans ce champ, le délai est choisi par le
-navigateur ; la norme indique seulement qu’il est « de l’ordre de quelques secondes » (dans
-nos essais avec Chromium, environ 3 secondes). Un délai plus long soulage le serveur au
-redémarrage, quand tous les clients reviennent en même temps.
+navigateur : la norme lui laisse ce choix et suggère « quelques secondes » (dans nos essais
+avec Chromium, environ 3 secondes, une observation qui peut changer d’une version à
+l’autre). Un délai plus long soulage le serveur au redémarrage, quand tous les clients
+reviennent en même temps.
 
 ## Garder la connexion en vie : les commentaires
 
@@ -409,9 +411,9 @@ par paquets :
 
 - un middleware de **compression** placé devant la route : il attend d’avoir assez de
   données pour compresser. Exclus la route du flux de la compression ;
-- un **proxy inverse** : Nginx, par exemple, met en tampon les réponses par défaut ; il
-  accepte l’en-tête de réponse `X-Accel-Buffering: no` pour désactiver ce tampon sur une
-  réponse donnée.
+- un **proxy inverse** : Nginx, par exemple, met en tampon les réponses par défaut
+  (directive `proxy_buffering`) ; d’après sa documentation, l’en-tête de réponse
+  `X-Accel-Buffering: no` désactive ce tampon pour une réponse donnée.
 
 Le symptôme est toujours le même : « ça marche en local avec curl, mais en production les
 annonces arrivent par paquets, ou seulement quand la connexion se ferme ».
@@ -423,10 +425,10 @@ Il y a deux situations très différentes :
 
 - **`res.end()`** termine la réponse. Pour le navigateur, c’est une connexion perdue : il
   **se reconnecte** après le délai `retry`, avec `Last-Event-ID`. Un essai avec Chromium sur
-  une route qui envoie un événement puis appelle `res.end()` montre une nouvelle requête toutes
-  les 1,2 seconde environ avec `retry: 1000`, chacune avec `Last-Event-ID: 7`. Utile pour
-  forcer une reconnexion (avant un redémarrage, par exemple), inutile pour se débarrasser
-  d’un client.
+  une route qui envoie un événement puis appelle `res.end()` montre, avec `retry: 1000`,
+  une nouvelle requête environ toutes les secondes, chacune avec l’en-tête `Last-Event-ID`
+  du dernier événement reçu. Utile pour forcer une reconnexion (avant un redémarrage, par
+  exemple), inutile pour se débarrasser d’un client.
 - **Répondre autre chose qu’un `200` en `text/event-stream`** à une (re)connexion arrête
   définitivement le client. La norme cite le statut `204 No Content` comme moyen de dire
   « ne te reconnecte plus » ; un `401`, un `500` ou une réponse JSON ont le même effet :

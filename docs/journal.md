@@ -3,6 +3,23 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 6 décembre 2026 (suite) — Cours « Temps réel : SSE et WebSocket » ; Jalon 9 terminé
+
+- Six leçons et quatre défis sur un fil rouge de quartier (chat et tableau de bord) :
+  choisir entre interrogation, SSE et WebSocket ; SSE avec Express 5 et `EventSource`
+  (rejeu par `Last-Event-ID`, contre-pression) ; WebSocket avec `ws` et le client natif de
+  Node 24 ; connexions robustes (ping/pong, délai exponentiel avec gigue, validation,
+  `maxPayload`) ; sécurité (cookie vérifié à la poignée de main, origine contre le
+  détournement de WebSocket, limites, `wss://`, XSS).
+- Relecture indépendante : serveurs, tests `node:test` et défauts des défis rejoués dans
+  Node et Chromium. Corrections : flux HTTP/2 (minimum recommandé par la RFC 9113, pas une
+  limite fixe), délai de reconnexion présenté comme une observation de Chromium, fins de
+  ligne `\r` dans le format SSE, codes de fermeture 3000–4999, client `EventSource` de
+  Node expérimental. La boucle de reconnexion du défi CONTRE_IA est démontrée et sa cause
+  précisée dans la clé ; un défaut supplémentaire (`flushHeaders`) est ajouté à la clé
+  APRES_IA, valorisé sans être exigé.
+- Jalon 9 terminé : les 34 compétences du parcours sont publiées.
+
 ## 6 décembre 2026 (suite) — Cours « Performance web »
 
 - Six leçons et quatre défis : Core Web Vitals, mesure (outils du navigateur, Lighthouse,

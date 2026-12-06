@@ -51,6 +51,11 @@ quartier/
     evil.js        un « site tiers » pour la démonstration
 ```
 
+Les tests de la leçon 5 (`test/chat.test.js`) ne passent plus tels quels : la poignée de main
+exige désormais une origine autorisée et un cookie de session. Remplace-les par
+`test/security.test.js`, présenté en fin de leçon, ou adapte-les avec le client du paquet `ws`
+comme lui.
+
 ## S’authentifier à la poignée de main
 
 ### Le cookie de session
@@ -509,8 +514,9 @@ Poignée de main refusée : origine http://127.0.0.1:4000
 
 ### Pourquoi `SameSite` ne suffit pas
 
-Rappel du cours sur HTTP : l’**origine** est le triplet schéma, hôte, port ; le **site** ne
-regarde que le schéma et le domaine enregistrable. `localhost:4000` et `localhost:3000` sont
+Deux notions à ne pas confondre (le cours « Sécurité web essentielle » les détaille) :
+l’**origine** est le triplet schéma, hôte, port ; le **site** ne regarde que le schéma et le
+domaine enregistrable (`example.fr` pour `blog.example.fr`). `localhost:4000` et `localhost:3000` sont
 deux origines différentes, mais le **même site** : le cookie `SameSite=Lax` est envoyé. En
 production, c’est la situation d’un autre sous-domaine (`blog.example.fr` piraté, face à
 `app.example.fr`). `SameSite` protège bien contre un site complètement différent (troisième
@@ -649,8 +655,10 @@ la machine. Trois conséquences :
   proxy : une limite par adresse IP devrait lire l’en-tête transmis par le proxy, et seulement
   si l’on fait confiance à ce proxy.
 
-Essai avec Chromium sur une page HTTPS qui tente `new WebSocket('ws://…')` : le constructeur
-lève une exception, et la console signale un contenu mixte (*mixed content*) bloqué.
+Essai avec Chromium sur une page HTTPS qui tente
+`new WebSocket('ws://quartier.example.fr/…')` : le constructeur lève une exception, et la
+console signale un contenu mixte (*mixed content*) bloqué. Seule exception, utile en développement : `ws://localhost` reste autorisé, car le
+navigateur considère `localhost` comme sûr.
 
 ```text
 SecurityError: Failed to construct 'WebSocket': An insecure WebSocket connection may not be initiated from a page loaded over HTTPS.
@@ -982,8 +990,8 @@ Essai avec un client `ws` connecté sous le nom d’Ada : la déconnexion répon
 `sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT`, la connexion ouverte se ferme avec
 `4001 Session terminée`, et une nouvelle poignée de main avec l’ancien cookie reçoit `401`.
 
-Sans le test du code dans le client, celui-ci réessaierait indéfiniment : chaque poignée de main serait refusée
-(`401`), ce que la page ne voit que comme un code `1006`. Les codes de `4000` à `4999` sont
+Sans le test du code dans le client, celui-ci réessaierait indéfiniment : chaque poignée de
+main serait refusée (`401`), ce que la page ne voit que comme un code `1006`. Les codes de `4000` à `4999` sont
 libres pour l’application : c’est le bon endroit pour exprimer « ne te reconnecte pas ».
 
 :::

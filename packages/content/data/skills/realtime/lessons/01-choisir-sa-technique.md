@@ -198,14 +198,15 @@ Points à remarquer :
 Lance `node server.js`, puis dans un second terminal :
 
 ```bash
-curl -s 'http://localhost:3000/api/announcements?since=0'
+curl -s -w '\n' 'http://localhost:3000/api/announcements?since=0'
 (sleep 3; curl -s --json '{"text":"Vide-grenier dimanche"}' http://localhost:3000/api/announcements > /dev/null) &
 curl -s -w '\ndurée : %{time_total} s\n' 'http://localhost:3000/api/announcements?since=0&wait=1'
 curl -s -w '\ndurée : %{time_total} s\n' 'http://localhost:3000/api/announcements?since=1&wait=1'
 ```
 
-La deuxième ligne publie une annonce trois secondes plus tard, en arrière-plan. Sortie
-obtenue (les durées varient légèrement) :
+La deuxième ligne publie une annonce trois secondes plus tard, en arrière-plan. L’option
+`-w` ajoute un saut de ligne (et la durée) après chaque réponse. Sortie obtenue (les durées
+varient légèrement) :
 
 ```text
 []
@@ -320,15 +321,15 @@ six onglets ouvrent chacun un `EventSource`. Résultat :
 ```text
 onglets 1 à 6 : flux SSE ouvert
 onglet 1 : un fetch vers le même serveur reste bloqué (abandonné au bout de 3 s)
-onglet 7 : la page ne se charge pas ; elle s’affiche 4 s plus tard, dès qu’on ferme l’onglet 2
+onglet 7 : la page ne se charge pas ; elle s’affiche dès qu’on ferme l’onglet 2 (ici, au bout de 4 s)
 ```
 
 Le septième onglet ne peut même pas télécharger la page HTML : toutes les places sont
 prises. Avec **HTTP/2**, ce problème disparaît : toutes les requêtes vers un serveur
-partagent une seule connexion, sur laquelle client et serveur négocient le nombre de flux
-simultanés (100 par défaut selon MDN). Les navigateurs n’utilisent HTTP/2 qu’en HTTPS ; en
-production, c’est en général le proxy inverse placé devant Node.js (Caddy, Nginx…) qui
-parle HTTP/2 au navigateur.
+partagent une seule connexion, sur laquelle le serveur annonce combien de flux simultanés il
+accepte (la RFC 9113, qui définit HTTP/2, recommande d’en autoriser au moins 100). Les
+navigateurs n’utilisent HTTP/2 qu’en HTTPS ; en production, c’est en général le proxy
+inverse placé devant Node.js (Caddy, Nginx…) qui parle HTTP/2 au navigateur.
 
 ## WebSocket : un canal dans les deux sens
 
@@ -379,7 +380,7 @@ bibliothèques font à ta place.
 | Format | Tout ce que HTTP transporte | Texte UTF-8 | Texte ou binaire |
 | Reconnexion | Chaque requête est indépendante | Automatique, avec `Last-Event-ID` | À programmer soi-même |
 | Proxys | Aucun souci | Bien, sauf mise en tampon | Doivent accepter le changement de protocole |
-| HTTP/2 | Oui | Oui, et la limite des six connexions disparaît | Seulement avec la RFC 8441, rarement disponible |
+| HTTP/2 | Oui | Oui, et la limite des six connexions disparaît | Seulement avec la RFC 8441, si navigateur, proxys et serveur la prennent en charge |
 | Outils HTTP (cookies, middlewares, curl) | Tous | Tous | À la poignée de main seulement |
 | Coût côté serveur | Beaucoup de requêtes, souvent inutiles | Une connexion ouverte par client | Une connexion ouverte par client |
 

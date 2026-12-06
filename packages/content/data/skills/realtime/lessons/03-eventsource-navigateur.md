@@ -96,8 +96,9 @@ deux publications, la liste contenait :
 
 Dans les outils de développement, onglet **Réseau**, la requête vers
 `/api/announcements/stream` reste « en attente » : c’est normal, la réponse ne se termine
-jamais. Chrome affiche un sous-onglet **EventStream** qui liste chaque événement reçu, avec
-son type, son identifiant et ses données.
+jamais. Dans Chrome, le détail de cette requête comporte un onglet qui liste chaque événement
+reçu, avec son type, son identifiant et ses données (il s’intitule **EventStream** au moment
+de la rédaction ; le libellé peut changer d’une version à l’autre).
 
 ## L’interface `EventSource`
 
@@ -163,7 +164,7 @@ error readyState=0 10655     encore 5 s plus tard : toujours absent
 open 15669                   serveur relancé : reconnexion réussie
 ```
 
-La console du navigateur signale aussi, au moment de l’arrêt,
+La console de Chromium signale aussi, au moment de l’arrêt,
 `net::ERR_INCOMPLETE_CHUNKED_ENCODING` : la réponse s’est interrompue sans sa fin normale.
 Pendant toute la panne, `readyState` reste à `0` (`CONNECTING`) et le navigateur réessaie au
 rythme fixé par `retry`. L’état affiché à l’utilisateur passe de « connecté » à « connexion
@@ -275,7 +276,8 @@ site ne se charge plus. Les parades :
 
 ## Observer un flux depuis Node.js
 
-Node.js 24 ne fournit pas d’`EventSource` par défaut, mais `fetch` suffit pour lire le flux
+Node.js 24 ne fournit pas d’`EventSource` par défaut (seulement une version expérimentale,
+activée par l’option `--experimental-eventsource`), mais `fetch` suffit pour lire le flux
 brut, ce qui aide à déboguer ou à écrire un test :
 
 ```js
