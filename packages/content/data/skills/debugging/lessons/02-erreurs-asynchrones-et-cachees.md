@@ -43,8 +43,9 @@ function wait(ms) {
 
 ## Lire une pile qui traverse des await
 
+`async-stack.js`, dans le dossier `comptoir` de la leçon précédente :
+
 ```js
-// async-stack.js
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -87,10 +88,9 @@ code, puis les appelants.
 
 ### Avec then, la chaîne disparaît
 
-Le même programme écrit avec `.then()` :
+Le même programme écrit avec `.then()` (`then-stack.js`) :
 
 ```js
-// then-stack.js
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -127,8 +127,9 @@ C’est une raison concrète, en plus de la lisibilité, de préférer `async`/`
 
 ### return await et Promise.all
 
+`all.js` :
+
 ```js
-// all.js
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -189,8 +190,9 @@ dans le rappel. En débogage, une pile qui commence par `listOnTimeout` ou
 
 ### Les erreurs d’entrée-sortie
 
+`enoent.js` :
+
 ```js
-// enoent.js
 import { readFile } from 'node:fs/promises';
 
 async function loadCart(path) {
@@ -238,10 +240,9 @@ Une promesse rompue que personne n’attend avec `await` ni ne traite avec `.cat
 
 Par défaut, Node.js 24 affiche l’erreur et **arrête le processus** avec le code de sortie 1.
 Pour un serveur, c’est un plantage complet. Le cas le plus déroutant est celui d’une
-promesse rompue avec autre chose qu’un objet `Error` :
+promesse rompue avec autre chose qu’un objet `Error` (`reject-string.js`) :
 
 ```js
-// reject-string.js
 function checkCoupon(code) {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -321,10 +322,9 @@ dans la leçon consacrée au débogage de Node.js.
 Une erreur de bas niveau manque souvent de contexte. `SyntaxError: Expected double-quoted
 property name in JSON` : quel fichier ? Pour quelle opération ? À l’inverse, remplacer
 l’erreur par un message de haut niveau fait perdre le détail technique. L’option **`cause`**
-du constructeur `Error` garde les deux :
+du constructeur `Error` garde les deux (`cause.js`) :
 
 ```js
-// cause.js
 import { readFile } from 'node:fs/promises';
 
 async function loadSettings(path) {
@@ -373,10 +373,9 @@ cause selon leur propre présentation.
 ## Les erreurs avalées
 
 Le bug le plus difficile à trouver est celui qui ne produit **aucune** erreur. Le coupable
-habituel : un `catch` qui attrape tout et ne dit rien.
+habituel : un `catch` qui attrape tout et ne dit rien. Exemple, `swallow.js` :
 
 ```js
-// swallow.js
 import { readFile } from 'node:fs/promises';
 
 async function loadSettings(path) {
@@ -403,10 +402,9 @@ existe et demande le thème sombre ; à cause de la virgule de trop, l’utilisa
 thème clair, sans le moindre message. Il signalera « mes réglages ne sont pas pris en
 compte », et l’enquête commencera sans aucun indice.
 
-La correction consiste à **n’attraper que ce qu’on sait traiter** :
+La correction consiste à **n’attraper que ce qu’on sait traiter** (`swallow-fixed.js`) :
 
 ```js
-// swallow-fixed.js
 import { readFile } from 'node:fs/promises';
 
 const defaultSettings = { theme: 'clair' };
@@ -496,8 +494,8 @@ total est faux sans aucun message. Une valeur par défaut doit correspondre à u
 
 ### Exercice 1 — La fonction absente de la pile
 
-Ce programme échoue. Exécute-le, lis la pile, et explique pourquoi `getUserName` n’y
-apparaît pas. Réécris `getUserName` pour qu’elle apparaisse.
+Ce programme échoue. Enregistre-le dans `user.js`, exécute-le, lis la pile, et explique
+pourquoi `getUserName` n’y apparaît pas. Réécris `getUserName` pour qu’elle apparaisse.
 
 ```js
 function wait(ms) {

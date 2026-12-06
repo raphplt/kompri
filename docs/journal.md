@@ -3,6 +3,19 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 6 décembre 2026 (suite) — Cours « Déboguer méthodiquement »
+
+- Six leçons (~20 000 mots) et quatre défis : lire une erreur et sa pile, erreurs
+  asynchrones et avalées, reproduire et réduire, outils du navigateur, inspecteur Node.js,
+  corriger sans régression. Sorties, piles et sessions `node inspect` obtenues par exécution
+  réelle ; messages du navigateur relevés dans Chromium.
+- Relecture indépendante : quinze blocs décalaient d’une ligne les piles affichées (commentaire
+  `// fichier.js` en tête), une affirmation sur une course rendue nuancée (mesurée sur 200
+  exécutions), la simulation de réseau lent présentée avec ses limites, raccourcis du
+  débogueur vérifiés dans les documentations de Chrome et Firefox.
+- La leçon 6 recoupe en partie `testing-basics` (test qui reproduit le bug) ; elle y renvoie
+  et l’approfondit (bisection, bugs classiques), sans contradiction : gardée telle quelle.
+
 ## 6 décembre 2026 — Exécuter le code des leçons
 
 Demande du porteur du projet : continuer le contenu, puis les chantiers proposés le

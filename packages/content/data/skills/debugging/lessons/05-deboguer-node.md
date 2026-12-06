@@ -360,10 +360,9 @@ Pourquoi `serializeError` ? Parce que les propriétés d’une erreur ne sont pa
 journalisée telle quelle dans du JSON disparaît. La fonction copie explicitement le nom, le
 message, la pile et la cause, et accepte aussi une valeur qui n’est pas une `Error`.
 
-Utilisation :
+Utilisation, dans `checkout.js` :
 
 ```js
-// checkout.js
 import { log, serializeError } from './src/logger.js';
 
 function chargeCard(order) {
@@ -473,10 +472,9 @@ local, pas un réglage de production.
 Une erreur non attrapée, synchrone (`uncaughtException`) ou dans une promesse
 (`unhandledRejection`), arrête Node.js avec un message sur la sortie d’erreur. Sur un serveur
 dont les journaux sont en JSON, on veut que ce dernier message ait le même format, avec la
-pile. Les événements `process.on(…)` le permettent :
+pile. Les événements `process.on(…)` le permettent (`newsletter.js`) :
 
 ```js
-// newsletter.js
 import { log, serializeError } from './src/logger.js';
 
 process.on('unhandledRejection', (reason) => {

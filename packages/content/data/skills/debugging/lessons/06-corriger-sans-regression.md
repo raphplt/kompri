@@ -109,6 +109,19 @@ test('la dernière page contient le reste', () => {
 `assert.equal` compare deux valeurs avec `===` ; `assert.deepEqual` compare le **contenu**
 de deux tableaux ou objets. `node --test` trouve tout seul les fichiers en `.test.js`.
 
+Pour vérifier qu’un code **lève** une erreur, `assert.throws` reçoit une **fonction**, qu’il
+appelle lui-même, et une description de l’erreur attendue :
+
+```js norun
+test('refuse un texte vide', () => {
+  assert.throws(() => JSON.parse(''), { name: 'SyntaxError', message: /Unexpected end/ });
+});
+```
+
+Précise toujours le type (`name`) et, si besoin, le message (une expression régulière
+suffit) : sans eux, **n’importe quelle** erreur fait passer le test, y compris la
+`TypeError` du bug que tu cherches à corriger.
+
 ```bash
 npm test
 ```
@@ -121,9 +134,13 @@ npm test
 ℹ suites 0
 ℹ pass 1
 ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.873928
 ```
 
-Le détail de chaque échec suit, par exemple :
+`npm` affiche d’abord le nom du script lancé (`> node --test`). Le détail de chaque échec suit, par exemple :
 
 ```text
 ✖ la page 1 contient les premiers produits (1.89136ms)
@@ -144,8 +161,8 @@ contient la deuxième page. C’est la preuve que le test reproduit le bon bug, 
 de frappe dans le test. Un test qu’on n’a jamais vu échouer ne prouve rien : il passerait
 peut-être aussi avec le bug.
 
-Cause : les pages sont numérotées à partir de 1, mais le calcul de `start` les traite comme
-si elles partaient de 0. C’est une erreur **d’une unité** (*off-by-one*). Correction minimale :
+Cause : les pages sont numérotées à partir de 1, mais l’indice de départ, `page * pageSize`,
+les traite comme si elles partaient de 0. C’est une erreur **d’une unité** (*off-by-one*). Correction minimale :
 
 ```js
 export function getPage(list, page, pageSize) {

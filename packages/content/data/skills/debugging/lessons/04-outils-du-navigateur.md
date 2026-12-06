@@ -165,7 +165,8 @@ Failed to load resource: the server responded with a status of 415 (Unsupported 
 ```
 
 Le navigateur signale de lui-même une réponse HTTP en erreur, même si le code ne lève aucune
-exception. Premier indice : le problème de commande est lié au **serveur** ou à ce qu’on lui
+exception. (Tu verras peut-être aussi un 404 pour `favicon.ico` : le navigateur demande l’icône
+du site, que ce serveur ne fournit pas ; c’est sans rapport avec nos bugs.) Premier indice : le problème de commande est lié au **serveur** ou à ce qu’on lui
 envoie.
 
 ### Les niveaux et les filtres
@@ -174,16 +175,17 @@ envoie.
 des messages de **niveaux** différents. La console les distingue par la couleur et une icône,
 et permet de **filtrer** par niveau ou par texte. Sur une page bavarde, n’afficher que les
 erreurs fait gagner du temps. Attention au filtre de niveaux : dans Chrome, les messages de
-`console.debug` font partie du niveau le plus détaillé, masqué par défaut. Si un message
-n’apparaît pas, vérifie le filtre avant de conclure que la ligne ne s’exécute pas.
+`console.debug` font partie du niveau le plus détaillé (« Verbose »), qui n’est pas coché
+dans les niveaux affichés par défaut. Si un message n’apparaît pas, vérifie le filtre avant
+de conclure que la ligne ne s’exécute pas.
 
 ### Des outils plus parlants que console.log
 
 Les mêmes fonctions existent dans Node.js, ce qui permet de voir leur effet dans le terminal
-(le navigateur les affiche de façon interactive) :
+(le navigateur les affiche de façon interactive). Fichier `console-tools.js`, dans le dossier
+`comptoir` des leçons précédentes :
 
 ```js
-// console-tools.js
 const cart = [
   { name: 'Café', quantity: 2, unitPrice: 450 },
   { name: 'Thé vert', quantity: 1, unitPrice: 380 },
@@ -289,7 +291,9 @@ Survoler une variable dans le code affiche aussi sa valeur. Et pendant la pause,
 
 ### Avancer pas à pas
 
-Les boutons de contrôle (avec leurs raccourcis, identiques dans Chrome et Firefox) :
+Les boutons de contrôle, avec leurs raccourcis sous Windows et Linux, les mêmes dans Chrome et
+Firefox (sur macOS, il faut parfois ajouter la touche fn, et des équivalents avec Cmd existent ;
+le survol de chaque bouton affiche son raccourci) :
 
 | Action                     | Raccourci   | Effet                                                                 |
 | -------------------------- | ----------- | --------------------------------------------------------------------- |
@@ -330,8 +334,9 @@ affiche `8,30 €`.
   code chargé dynamiquement ; à retirer avant tout commit, comme un `console.log` de
   débogage.
 
-Chrome propose aussi, dans l’onglet Éléments, des points d’arrêt sur **modification du
-DOM** : clic droit sur un élément, puis l’option d’arrêt lors d’une modification. Utile pour
+Chrome et Firefox proposent aussi, dans l’inspecteur d’éléments (Chrome : **Éléments** ;
+Firefox : **Inspecteur**), des points d’arrêt sur **modification du DOM** : clic droit sur un
+élément, puis l’option d’arrêt lors d’une modification. Utile pour
 trouver quel code change un élément.
 
 :::tip[Le débogueur ne remplace pas la méthode]
@@ -394,7 +399,8 @@ parce qu’« il refuse les commandes », regarde ce que le client lui envoie r�
 
 ### Les réglages utiles
 
-- **Filtrer** : le bouton **Fetch/XHR** ne montre que les appels faits par le code ; la zone
+- **Filtrer** : le bouton **Fetch/XHR** (Firefox : **XHR**) ne montre que les appels faits par
+  le code ; la zone
   de texte filtre par URL.
 - **Désactiver le cache** : une case à cocher qui ne s’applique que tant que les outils sont
   ouverts. Sans elle, après une modification de `app.js`, le navigateur peut réutiliser
@@ -402,9 +408,11 @@ parce qu’« il refuse les commandes », regarde ce que le client lui envoie r�
 - **Conserver le journal** (*Preserve log*, Firefox : *Persist Logs*) : garde les requêtes
   après un rechargement ou une navigation, pour voir ce qui part juste avant un changement
   de page, comme l’envoi d’un formulaire.
-- **Limiter le débit** (*Throttling*) : simule une connexion lente. C’est l’outil pour rendre
-  reproductibles les bugs de course entre réponses vus dans la leçon précédente, ou pour
-  vérifier qu’un indicateur de chargement s’affiche.
+- **Limiter le débit** (*Throttling*) : simule une connexion lente. Utile pour reproduire ce
+  qui dépend de la lenteur (un clic avant la fin d’un chargement) ou vérifier qu’un
+  indicateur de chargement s’affiche. Pour une course entre deux réponses (leçon
+  précédente), il ralentit toutes les requêtes de la même façon et ne change pas forcément
+  leur ordre d’arrivée : un délai ajouté temporairement côté serveur est plus sûr.
 - **Rejouer** : un clic droit sur une requête permet de la renvoyer, ou de la copier dans un
   autre format (par exemple sous forme de commande `curl`) pour la tester hors de la page.
 

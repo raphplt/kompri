@@ -242,7 +242,7 @@
 
 - id: debugging
   domain: javascript
-  status: draft
+  status: published
   title: Déboguer méthodiquement
   description: Trouver la cause d’un bug avec méthode plutôt qu’au hasard.
   estimatedHours: 5

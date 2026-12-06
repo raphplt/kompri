@@ -170,10 +170,10 @@ d’indentation compris.
 
 ### Trouver la première ligne de ton code
 
-Dans un vrai programme, la pile contient aussi du code qui n’est pas le tien. Exemple :
+Dans un vrai programme, la pile contient aussi du code qui n’est pas le tien. Exemple, avec
+ce fichier `url.js` placé dans `comptoir` :
 
 ```js
-// url.js
 function productUrl(path) {
   return new URL(path);
 }
@@ -228,8 +228,9 @@ Le **type** de l’erreur oriente immédiatement l’enquête.
 
 ### ReferenceError : un nom inconnu
 
+`ref.js` :
+
 ```js
-// ref.js
 const prices = [450, 380];
 const total = prices.reduce((sum, price) => sum + price, 0);
 console.log(totla);
@@ -263,10 +264,10 @@ que je crois ?**
 
 ### SyntaxError : du code ou des données illisibles
 
-Il en existe deux familles très différentes. La première se produit **avant l’exécution** :
+Il en existe deux familles très différentes. La première se produit **avant l’exécution**
+(`syn.js`) :
 
 ```js
-// syn.js
 console.log('Début');
 const items = [
   { name: 'Café', quantity: 2 }
@@ -288,10 +289,10 @@ pas pu lire le fichier, donc n’a exécuté **aucune** ligne. Le `^` montre où
 bloquée, ce qui est souvent **juste après** le vrai défaut : ici, la virgule manque à la fin
 de la ligne 3.
 
-La seconde famille se produit **pendant l’exécution**, quand on analyse des données :
+La seconde famille se produit **pendant l’exécution**, quand on analyse des données
+(`json.js`) :
 
 ```js
-// json.js
 console.log('Début');
 const text = "{ name: 'Café' }";
 const data = JSON.parse(text);
@@ -321,8 +322,9 @@ fichier : la ligne de ton code est plus bas, `json.js:3:19`.
 
 ### RangeError : une valeur hors des limites permises
 
+`range.js` :
+
 ```js
-// range.js
 function banner(title, width) {
   const padding = '-'.repeat(width - title.length);
   return `${title} ${padding}`;
@@ -389,10 +391,9 @@ clairement et au plus tôt**.
 ### Écrire des erreurs qui aident
 
 Tu peux toi-même lever des erreurs avec `throw`. Une bonne erreur dit ce qui est invalide et
-montre la valeur en cause :
+montre la valeur en cause. Nouvelle version de `src/format.js` :
 
 ```js
-// src/format.js
 export function formatPrice(cents) {
   return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
 }

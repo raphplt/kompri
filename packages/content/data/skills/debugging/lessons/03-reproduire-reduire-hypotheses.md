@@ -5,8 +5,8 @@ durationMinutes: 55
 sources:
   - title: MDN — Array.prototype.sort()
     url: https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
-  - title: Documentation Node.js — Debugging Node.js
-    url: https://nodejs.org/learn/getting-started/debugging
+  - title: MDN — Intl.NumberFormat
+    url: https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat
 ---
 
 ## « Chez moi, ça marche »
@@ -128,7 +128,7 @@ console.log([...copied].map((char) => char.codePointAt(0).toString(16)).join(' '
 ```
 
 ```text
-1 200,00 € 1 200,00 € false
+1 200,00 € 1 200,00 € false
 31 20 32 30 30 2c 30 30 20 20ac
 31 202f 32 30 30 2c 30 30 a0 20ac
 ```
@@ -306,7 +306,7 @@ corrige et se vérifie.
 Une correction simple : numéroter les requêtes et ignorer toute réponse qui n’est pas celle
 de la **dernière** requête.
 
-```js
+```js norun
 // race-fixed.js (seule la fonction onInput change)
 let lastRequestId = 0;
 
@@ -329,9 +329,10 @@ affichage pour « pe » : Le Petit Prince, La Peste
 réponse périmée ignorée : « p »
 ```
 
-Dans le navigateur, tu peux forcer ce genre de condition en **ralentissant le réseau** dans
-l’onglet Réseau des outils de développement (leçon suivante), ou en ajoutant
-temporairement un délai côté serveur.
+Dans une vraie application, le moyen le plus sûr de forcer ce genre de condition est
+d’ajouter **temporairement un délai côté serveur** à la requête qui doit arriver en dernier.
+Ralentir le réseau dans les outils de développement (leçon suivante) rend toutes les
+réponses plus lentes, mais pas forcément dans un autre ordre.
 
 ## L’IA comme canard en caoutchouc
 
@@ -496,8 +497,8 @@ console.log(`Visites : ${stored}`);
 ```
 
 :::solution
-Sur quarante exécutions, on a obtenu `Visites : 1` ou `Visites : 2`, jamais le 3 attendu.
-Les trois `addVisit` s’exécutent en parallèle : chacune **lit** la valeur, puis **écrit**
+Sur deux cents exécutions, on a obtenu le plus souvent `Visites : 1` ou `Visites : 2`, et
+seulement quelques fois le 3 attendu. Les trois `addVisit` s’exécutent en parallèle : chacune **lit** la valeur, puis **écrit**
 `valeur + 1`. Si deux lectures ont lieu avant la première écriture, elles lisent la même
 valeur et l’une des visites est perdue. Le résultat dépend de l’ordre, tiré au hasard par les
 délais.
