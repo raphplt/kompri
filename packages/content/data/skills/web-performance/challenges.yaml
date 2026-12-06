@@ -1,0 +1,583 @@
+- id: web-performance-sans-ia
+  family: SANS_IA
+  title: La page d’accueil de la boulangerie
+  summary: Lire des mesures, relier chaque problème à un indicateur Core Web Vitals et corriger le chargement d’une page sans aide.
+  estimatedMinutes: 50
+  instructions: |
+    La boulangerie du Port a une page d’accueil jugée « lente » par ses clients. Fais ce
+    travail **sans aide d’IA**, avec les leçons de la compétence si besoin.
+
+    Le HTML de la page :
+
+    ```html
+    <!doctype html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Boulangerie du Port</title>
+      <link rel="stylesheet" href="/css/style.css">
+      <link rel="stylesheet" href="/css/print.css">
+      <script src="/js/vendor.js"></script>
+      <script src="/js/app.js"></script>
+      <script src="/js/reviews-carousel.js"></script>
+    </head>
+    <body>
+      <div id="opening-hours"></div>
+      <h1>Boulangerie du Port</h1>
+      <img src="/img/vitrine.jpg" loading="lazy" alt="La vitrine et les pains du jour">
+      <p>Pains au levain, viennoiseries pur beurre et gâteaux de saison.</p>
+      <button id="order" type="button">Commander pour demain</button>
+      <section id="reviews">…</section>
+    </body>
+    </html>
+    ```
+
+    Extrait de `style.css` :
+
+    ```css
+    @font-face {
+      font-family: 'Harbour';
+      src: url('/fonts/harbour.ttf');
+    }
+
+    h1 {
+      font-family: 'Harbour', serif;
+    }
+
+    .hours-banner {
+      padding: 1rem;
+      background: #fef3c7;
+    }
+    ```
+
+    Ce que tu sais :
+
+    - `vitrine.jpg` fait 4000 × 3000 pixels et pèse 2,8 Mo ; elle s’affiche en pleine
+      largeur sur mobile et sur 600 pixels CSS au plus à partir de 48rem.
+    - `harbour.ttf` pèse 240 Kio ; le site est uniquement en français.
+    - `vendor.js` (une bibliothèque) est utilisé par `app.js`. `reviews-carousel.js`
+      (180 Kio) anime les avis clients en bas de page ; il exécute environ 350 ms de calcul
+      au démarrage sur un téléphone moyen.
+    - `app.js` charge les horaires avec `fetch('/api/hours')` puis insère dans
+      `#opening-hours` un bandeau `<p class="hours-banner">` d’une à deux lignes.
+    - Le serveur Express sert tout `public/` avec `express.static(publicDir)` (réglages par
+      défaut), et la route `GET /api/cart` renvoie le panier de l’utilisateur connecté sans
+      en-tête `Cache-Control`.
+
+    Mesures fournies par l’équipe :
+
+    ```text
+    Lighthouse mobile, médiane de 3 exécutions :
+      score 52 | FCP 3,6 s | LCP 8,9 s | TBT 380 ms | CLS 0,24
+
+    Données de terrain (75e centile, mobile, 28 derniers jours) :
+      LCP 6,1 s | INP 340 ms | CLS 0,21
+
+    Console d’un observateur PerformanceObserver (une visite, réseau limité) :
+      tâche longue : 352 ms, à 2810 ms
+      LCP candidat : 3650 ms (h1 )
+      décalage : 0.1520 (total 0.1520)
+      LCP candidat : 8870 ms (img https://boulangerie.example/img/vitrine.jpg)
+      décalage : 0.0870 (total 0.2390)
+    ```
+
+    Travail demandé :
+
+    1. Pour **chaque** indicateur (LCP, INP, CLS) : donne l’appréciation (bon, à améliorer,
+       mauvais) d’après les données de terrain, puis toutes les causes que tu identifies dans
+       le code et le mécanisme exact par lequel chacune le dégrade.
+    2. Explique pourquoi le premier candidat LCP est le `<h1>` à 3 650 ms, et pourquoi
+       Lighthouse ne donne pas de valeur d’INP.
+    3. Réécris le `<head>`, la balise de l’image (indique les fichiers à produire) et les
+       règles CSS nécessaires. Le comportement visible de la page doit rester le même.
+    4. Propose l’en-tête `Cache-Control` de : la page HTML, `style.css` (après ajout d’une
+       empreinte dans son nom), les images, `/api/cart`. Justifie chacun.
+    5. Décris en cinq lignes au plus comment tu vérifierais que tes corrections améliorent
+       vraiment la page.
+  deliverable: |
+    Colle tes réponses aux questions 1, 2, 4 et 5, puis le HTML et le CSS réécrits
+    (question 3), avec un commentaire court pour chaque modification.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: vitals-diagnosis
+        description: Relie chaque symptôme à LCP, INP ou CLS avec le mécanisme exact qui le dégrade.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Confond les indicateurs ou ne relie pas les mesures au code.
+          - score: 1
+            description: Associe correctement les indicateurs aux grandes causes (image lourde, bandeau) sans expliquer les mécanismes.
+          - score: 2
+            description: Explique la découverte tardive de l’image, le rendu et l’analyse bloqués, la tâche longue qui retarde les interactions et le contenu inséré sans place réservée.
+          - score: 3
+            description: Explique aussi le texte invisible en attendant la police, la composition du score CLS et pourquoi Lighthouse remplace l’INP par le TBT.
+      - id: loading-fixes
+        description: Corrige le chargement des images, de la police, du CSS et des scripts en justifiant chaque choix.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Corrections absentes, fausses (async sur des scripts dépendants, lazy conservé) ou non justifiées.
+          - score: 1
+            description: Corrige l’image ou les scripts, mais oublie des points importants ou ne sait pas les justifier.
+          - score: 2
+            description: Image aux bonnes dimensions et formats, sans lazy, avec priorité et dimensions ; defer dans l’ordre ; impression non bloquante ; police WOFF2 avec font-display.
+          - score: 3
+            description: Justifie aussi le chargement différé du carrousel, le préchargement de police avec crossorigin et la place réservée au bandeau à la largeur la plus étroite.
+      - id: cache-strategy
+        description: Choisit une politique de cache adaptée à chaque ressource et explique le rôle des noms versionnés.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Propose un cache long partout ou ne sait pas ce que font les directives.
+          - score: 1
+            description: Distingue fichiers statiques et données personnelles sans expliquer les mises à jour.
+          - score: 2
+            description: HTML revalidé, fichiers versionnés en cache long immutable, panier en no-store, avec la raison de chacun.
+          - score: 3
+            description: Explique aussi le défaut d’express.static, la revalidation par ETag et 304, et le risque d’un cache long sur un nom fixe.
+      - id: measurement-method
+        description: Propose une vérification rigoureuse et distingue données de laboratoire et de terrain.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Se fie à une seule mesure ou à son impression.
+          - score: 1
+            description: Relance Lighthouse sans précautions sur les conditions de mesure.
+          - score: 2
+            description: Médiane de plusieurs mesures dans les mêmes conditions, réseau et processeur ralentis, puis suivi des données de terrain.
+          - score: 3
+            description: Explique la variabilité, le 75e centile et ce que chaque outil ne voit pas (INP en laboratoire, CLS hors Chromium).
+
+- id: web-performance-avec-ia
+  family: AVEC_IA
+  title: Le catalogue de graines qui se charge vite
+  summary: Construire avec une IA une petite page servie par Express 5, l’optimiser, mesurer avant et après, puis défendre chaque choix.
+  estimatedMinutes: 120
+  instructions: |
+    Tu peux utiliser une IA autant que tu veux pour ce mini-projet. À l’oral, tu devras
+    expliquer chaque ligne sans aide, interpréter tes mesures et prévoir l’effet de
+    modifications.
+
+    Objectif : la page d’un catalogue de graines, servie par Express 5, d’abord dans une
+    version naïve, puis optimisée, avec des mesures qui prouvent l’amélioration.
+
+    La page contient :
+
+    - un grand visuel en haut (une photo de ton choix d’au moins 2400 pixels de large) ;
+    - un titre dans une police web de ton choix (au format WOFF2, licence libre) ;
+    - une liste de 2 000 graines générée en JavaScript (nom, famille, mois de semis) et un
+      champ de recherche qui filtre la liste à chaque frappe ;
+    - un bandeau « Nouveautés » chargé avec `fetch('/api/news')` et inséré en haut de page ;
+    - douze vignettes de graines en bas de page.
+
+    Exigences :
+
+    1. **Version naïve** (`naive.html`) : écris-la simplement, sans optimisation (photo
+       d’origine, scripts classiques dans `<head>`, police sans réglage, liste complète
+       réaffichée à chaque frappe). Garde-la pour la comparaison.
+    2. **Version optimisée** (`index.html`) : variantes d’images produites par un script
+       (`sharp` ou autre), `<picture>` avec `srcset` et `sizes` justes, image principale
+       prioritaire, vignettes différées ; police en sous-ensemble avec la stratégie de
+       `font-display` de ton choix ; scripts non bloquants ; recherche qui reste sous 200 ms
+       avec un processeur ralenti quatre fois ; aucun décalage de mise en page dû au bandeau
+       ou aux images.
+    3. **Serveur** : un script de construction ajoute une empreinte aux noms du CSS et du
+       JavaScript ; le serveur applique une politique de cache par type de ressource et
+       compresse les réponses textuelles. `/api/news` porte un en-tête de cache justifié.
+    4. **Mesure de terrain** : la page envoie LCP, INP et CLS à `POST /api/vitals`
+       (avec `PerformanceObserver` ou la bibliothèque `web-vitals`), et le serveur les
+       affiche dans son journal.
+    5. **Mesures** : pour chaque version, médiane de trois exécutions de Lighthouse mobile
+       (FCP, LCP, TBT, CLS, poids total), et l’INP de la recherche mesuré dans le panneau
+       Performance avec un processeur ralenti quatre fois.
+
+    Conseil : demande à l’IA d’expliquer chaque choix, puis vérifie-le toi-même par une
+    mesure. Les IA proposent souvent des « optimisations » sans effet, voire nuisibles.
+  deliverable: |
+    Colle le code de `server.js`, du script de construction, du script de production des
+    images, de `index.html`, du CSS et du JavaScript (la version naïve n’est pas
+    nécessaire), puis le tableau de mesures avant/après avec les conditions de mesure, un
+    extrait du journal du serveur montrant des mesures reçues sur `/api/vitals`, et
+    quelques lignes sur ce que l’IA t’a apporté, ce que tu as refusé ou corrigé, et
+    pourquoi.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: code-ownership
+        description: Explique chaque partie de son code et de sa configuration sans aide.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Ne sait pas expliquer des parties importantes de son propre code.
+          - score: 1
+            description: Explique le rôle général des fichiers mais pas le détail (sizes, setHeaders, ordre des middlewares).
+          - score: 2
+            description: Explique précisément les attributs d’image, le chargement des scripts et de la police, le script de construction et la configuration du serveur.
+          - score: 3
+            description: Explique aussi les choix écartés et ce qu’il a corrigé dans les propositions de l’IA, preuves à l’appui.
+      - id: measurement-rigor
+        description: Produit des mesures fiables et sait les interpréter.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Pas de mesure, ou une mesure unique sans conditions.
+          - score: 1
+            description: Mesures présentes mais conditions floues ou interprétation limitée au score.
+          - score: 2
+            description: Médianes dans des conditions identiques, lecture de chaque indicateur, lien entre chaque gain et l’optimisation correspondante.
+          - score: 3
+            description: Discute la variabilité, les limites du laboratoire (INP, TBT) et ce que diraient les données de terrain collectées.
+      - id: optimizations-justified
+        description: Justifie chaque optimisation par le mécanisme qu’elle corrige.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Optimisations récitées sans lien avec un mécanisme, ou contre-productives.
+          - score: 1
+            description: Justifie les optimisations d’images mais pas celles des scripts, de la police ou du fil principal.
+          - score: 2
+            description: Relie chaque optimisation à LCP, INP ou CLS et à son mécanisme (découverte, priorité, blocage, tâche longue, place réservée).
+          - score: 3
+            description: Hiérarchise les gains mesurés et identifie ce qui resterait à faire sur un vrai site.
+      - id: modification
+        description: Réalise ou décrit correctement une modification demandée pendant l’oral.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Ne parvient pas à modifier le comportement ni à en prévoir l’effet.
+          - score: 1
+            description: Modification partielle, ou qui dégrade un autre indicateur.
+          - score: 2
+            description: Modification correcte avec une vérification adaptée.
+          - score: 3
+            description: Modification correcte, effet prédit avant la mesure puis confirmé, cas limite envisagé.
+
+- id: web-performance-contre-ia
+  family: CONTRE_IA
+  title: Les optimisations de l’assistant
+  summary: Auditer des « optimisations de performance » générées par une IA, trouver ce qui ne marche pas ou empire la situation, et corriger.
+  estimatedMinutes: 75
+  instructions: |
+    L’équipe d’une petite boutique de produits du jardin a demandé à un assistant de
+    « rendre le site plus rapide ». Il a produit les fichiers ci-dessous en assurant que
+    « toutes les bonnes pratiques de performance sont appliquées ». Le site fonctionne sur
+    le poste du développeur. Avant la mise en ligne, on te demande un audit.
+
+    Contexte : les fichiers de `public/` ont des noms fixes (`style.css`, `app.js`,
+    `vendor.js`, `data/products.json`…), il n’y a pas d’outil de construction. Les prix de
+    `products.json` changent chaque semaine. `vendor.js` définit une fonction
+    globale `formatPrice` utilisée par `app.js`. `/api/me` renvoie le profil de l’utilisateur
+    connecté (nom, adresse, points de fidélité). La photo `hero-2400.jpg` (2400 × 1600, 610
+    Kio) est l’élément LCP sur toutes les tailles d’écran. Le bandeau d’annonce, chargé par
+    `app.js`, fait deux lignes sur mobile.
+
+    `server.js` :
+
+    ```js
+    import path from 'node:path';
+    import compression from 'compression';
+    import express from 'express';
+    import { requireSession } from './auth.js';
+    import { findCustomer } from './customers.js';
+
+    const app = express();
+    const publicDir = path.join(import.meta.dirname, 'public');
+
+    app.use(express.json());
+
+    // Performance : cache navigateur d’un an sur les fichiers statiques
+    app.use(express.static(publicDir, { maxAge: '1y', immutable: true }));
+
+    app.get('/api/me', requireSession, async (req, res) => {
+      const customer = await findCustomer(req.session.customerId);
+      // Performance : évite de recharger le profil à chaque page
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.json(customer);
+    });
+
+    app.get('/api/announcement', (req, res) => {
+      res.set('Cache-Control', 'no-store');
+      res.json({ text: 'Livraison offerte dès 40 € jusqu’à dimanche' });
+    });
+
+    // Performance : compression maximale de toutes les réponses
+    app.use(compression({ level: 9, threshold: 0 }));
+
+    app.listen(3000, () => console.log('http://localhost:3000'));
+    ```
+
+    `public/index.html` :
+
+    ```html
+    <!doctype html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Au Potager</title>
+      <link rel="preload" href="/fonts/potager.woff2" as="font" type="font/woff2">
+      <link rel="stylesheet" href="/css/style.css">
+      <script src="/js/vendor.js" async></script>
+      <script src="/js/app.js" async></script>
+    </head>
+    <body>
+      <div id="announcement"></div>
+      <header>
+        <img src="/img/logo.svg" alt="Au Potager">
+      </header>
+      <main>
+        <img class="hero" src="/img/hero-2400.jpg" loading="lazy" decoding="async"
+          fetchpriority="high" alt="Plants de tomates en pleine croissance">
+        <h1>Tout pour le potager</h1>
+        <ul id="products"></ul>
+      </main>
+    </body>
+    </html>
+    ```
+
+    Extrait de `public/css/style.css` :
+
+    ```css
+    @font-face {
+      font-family: 'Potager';
+      src: url('/fonts/potager.woff2') format('woff2');
+      font-display: block; /* évite le clignotement de police */
+    }
+
+    body {
+      font-family: 'Potager', sans-serif;
+    }
+
+    .hero {
+      width: 100%;
+    }
+
+    .announcement {
+      padding: 0.75rem 1rem;
+      background: #ecfccb;
+    }
+    ```
+
+    `public/js/app.js` :
+
+    ```js
+    // Rend la main au navigateur pour ne pas bloquer le fil principal
+    async function yieldToMain() {
+      await Promise.resolve();
+    }
+
+    async function showAnnouncement() {
+      const response = await fetch('/api/announcement');
+      const { text } = await response.json();
+      const banner = document.createElement('p');
+      banner.className = 'announcement';
+      banner.textContent = text;
+      document.querySelector('#announcement').append(banner);
+    }
+
+    async function renderProducts(products) {
+      const list = document.querySelector('#products');
+      for (const [index, product] of products.entries()) {
+        const item = document.createElement('li');
+        item.textContent = `${product.name} : ${formatPrice(product.price)}`;
+        list.append(item);
+        // Découpage du rendu par lots de 200 produits
+        if (index % 200 === 0) await yieldToMain();
+      }
+    }
+
+    async function start() {
+      const response = await fetch('/data/products.json'); // 3 000 produits
+      const products = await response.json();
+      showAnnouncement();
+      renderProducts(products);
+    }
+
+    start();
+    ```
+
+    Travail demandé :
+
+    1. Liste chaque défaut que tu trouves : fichier et ligne, comportement observé ou
+       possible, cause technique précise, indicateur ou risque concerné, gravité. Certains
+       défauts ne se manifestent pas sur le poste du développeur, ni à chaque chargement.
+    2. Propose une version corrigée de chaque fichier. Tu peux ajouter un petit script de
+       construction si tu le juges nécessaire.
+    3. Pour chaque correction, décris une vérification concrète (commande curl, panneau du
+       navigateur, mesure) qui aurait révélé le défaut et qui prouve la correction.
+  deliverable: |
+    Colle ta liste de défauts (fichier, ligne, symptôme, cause, indicateur ou risque,
+    gravité), puis les fichiers corrigés et, pour chaque correction, la vérification
+    proposée et son résultat si tu l’as exécutée.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: defects-found
+        description: Identifie les défauts réels, y compris ceux qui n’apparaissent qu’en production ou de façon intermittente.
+        maxScore: 3
+      - id: root-cause
+        description: Explique la cause technique de chaque défaut, pas seulement le symptôme.
+        maxScore: 3
+      - id: fix-quality
+        description: Propose des corrections justes et minimales, sans introduire de nouveau défaut.
+        maxScore: 3
+      - id: verification
+        description: Prouve chaque défaut et chaque correction par une vérification concrète.
+        maxScore: 3
+
+- id: web-performance-apres-ia
+  family: APRES_IA
+  title: Le carnet de récoltes
+  summary: Dépanner trois tickets de performance d’une application existante et y ajouter compression et mesure de terrain, sans tout réécrire.
+  estimatedMinutes: 90
+  instructions: |
+    Le carnet de récoltes d’un jardin partagé est en production depuis un an : une page
+    servie par Express 5 liste les 4 000 récoltes enregistrées et permet de les filtrer. Une
+    partie du code a été générée par une IA. Tu dois traiter les tickets **en modifiant le
+    moins de code possible**, sans régénérer le projet.
+
+    `server.js` :
+
+    ```js
+    import path from 'node:path';
+    import express from 'express';
+    import { listHarvests } from './harvests.js';
+
+    const app = express();
+    const publicDir = path.join(import.meta.dirname, 'public');
+
+    app.use(express.static(publicDir, { maxAge: '7d' }));
+
+    app.get('/api/harvests', async (req, res) => {
+      res.json(await listHarvests()); // 4 000 objets { id, gardener, crop, kg, date }
+    });
+
+    app.get('/api/weather', (req, res) => {
+      res.json({ text: 'Gel possible cette nuit : pensez à protéger les semis.' });
+    });
+
+    app.listen(3000, () => console.log('http://localhost:3000'));
+    ```
+
+    `public/index.html` :
+
+    ```html
+    <!doctype html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Carnet de récoltes</title>
+      <link rel="stylesheet" href="/style.css">
+      <script type="module" src="/app.js"></script>
+    </head>
+    <body>
+      <header>
+        <img src="/logo.png" alt="Jardin des Lilas">
+        <div id="weather"></div>
+      </header>
+      <main>
+        <label for="search">Filtrer par culture ou jardinier</label>
+        <input id="search" type="search">
+        <p id="summary"></p>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Jardinier</th><th>Culture</th><th>Kg</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </main>
+    </body>
+    </html>
+    ```
+
+    `public/app.js` :
+
+    ```js
+    const rows = document.querySelector('#rows');
+    const summary = document.querySelector('#summary');
+    const search = document.querySelector('#search');
+    let harvests = [];
+
+    function render(list) {
+      rows.innerHTML = '';
+      let total = 0;
+      for (const harvest of list) {
+        const row = rows.insertRow();
+        row.insertCell().textContent = harvest.date;
+        row.insertCell().textContent = harvest.gardener;
+        row.insertCell().textContent = harvest.crop;
+        row.insertCell().textContent = harvest.kg;
+        total += harvest.kg;
+        summary.textContent = `${rows.rows.length} récoltes, ${total} kg`;
+        row.style.minHeight = `${row.getBoundingClientRect().height}px`;
+      }
+    }
+
+    search.addEventListener('input', () => {
+      const term = search.value.trim().toLowerCase();
+      render(
+        harvests.filter(
+          (harvest) =>
+            harvest.crop.toLowerCase().includes(term) ||
+            harvest.gardener.toLowerCase().includes(term),
+        ),
+      );
+    });
+
+    fetch('/api/weather')
+      .then((response) => response.json())
+      .then((weather) => {
+        document.querySelector('#weather').innerHTML = `<p class="weather">${weather.text}</p>`;
+      });
+
+    const response = await fetch('/api/harvests');
+    harvests = await response.json();
+    render(harvests);
+    ```
+
+    `public/style.css` (extrait) : `body { font-family: system-ui, sans-serif; }`,
+    `.weather { padding: 0.75rem; background: #e0f2fe; }`. Le logo `logo.png` fait
+    480 × 120 pixels et s’affiche sur 240 × 60 pixels CSS.
+
+    Tickets :
+
+    1. **« Après chaque mise en ligne, des jardiniers voient l’ancienne version pendant
+       plusieurs jours, parfois une page cassée. »** Trouve la cause, corrige-la, et explique
+       pourquoi la page peut être « cassée » et pas seulement ancienne.
+    2. **« Filtrer est pénible sur téléphone : chaque lettre met une éternité à
+       s’afficher. »** Données de terrain : INP de 640 ms au 75e centile sur mobile.
+       Trouve les causes, corrige, et mesure avant/après avec le panneau Performance
+       (processeur ralenti quatre fois).
+    3. **« La page saute au chargement. »** CLS de 0,22 au 75e centile. Trouve les causes et
+       corrige.
+    4. **Évolution** : ajoute la compression des réponses textuelles (justifie le choix de
+       l’endroit où compresser, sachant qu’en production l’application sera derrière Caddy
+       avec la directive `encode`) et une mesure de terrain de l’INP et du CLS envoyée à
+       `POST /api/vitals`, que le serveur écrit dans son journal.
+
+    Contraintes : ne change ni la structure de la page ni le fonctionnement du filtre (la
+    recherche porte toujours sur les 4 000 récoltes et le total reste exact). Tu peux
+    limiter le nombre de lignes affichées si tu l’expliques et si l’utilisateur peut
+    accéder aux autres.
+  deliverable: |
+    Colle le diff ou les fichiers modifiés, puis pour chaque ticket : la cause, la
+    correction, la mesure ou la vérification avant/après (avec les conditions), et la liste
+    des lignes modifiées avec la raison de chaque changement.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: diagnosis
+        description: Trouve et explique la cause de chaque ticket à partir du code et des mesures.
+        maxScore: 3
+      - id: targeted-fixes
+        description: Corrige chaque ticket de façon ciblée, sans casser le filtre ni le total.
+        maxScore: 3
+      - id: measurement
+        description: Mesure ou vérifie chaque correction de façon convaincante.
+        maxScore: 3
+      - id: minimal-change
+        description: Fait évoluer le code existant de façon minimale et justifiée, y compris pour l’évolution demandée.
+        maxScore: 2
