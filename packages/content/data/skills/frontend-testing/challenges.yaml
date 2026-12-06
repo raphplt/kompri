@@ -1,0 +1,1107 @@
+- id: frontend-testing-sans-ia
+  family: SANS_IA
+  title: Tester un formulaire d’avis
+  summary: Écrire sans aide la suite de tests d’un composant React avec Testing Library, user-event et MSW, puis prouver par des mutations qu’elle détecte les régressions.
+  estimatedMinutes: 60
+  instructions: |
+    Après chaque atelier, les participants peuvent donner leur avis. Le composant est écrit ;
+    il n’a aucun test. Écris sa suite de tests **sans IA**.
+
+    Crée le projet et installe les outils :
+
+    ```bash
+    npm create vite@latest avis -- --template react --no-interactive
+    cd avis
+    npm install --save-dev vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom msw
+    ```
+
+    Remplace `vite.config.js` par :
+
+    ```js
+    // vite.config.js
+    import react from '@vitejs/plugin-react';
+    import { defineConfig } from 'vitest/config';
+
+    export default defineConfig({
+      plugins: [react()],
+      test: {
+        environment: 'jsdom',
+        setupFiles: ['./src/test/setup.js'],
+        include: ['src/**/*.test.{js,jsx}'],
+        restoreMocks: true,
+        unstubGlobals: true,
+      },
+    });
+    ```
+
+    Crée `src/test/setup.js` :
+
+    ```js
+    // src/test/setup.js
+    import '@testing-library/jest-dom/vitest';
+    import { cleanup } from '@testing-library/react';
+    import { setupServer } from 'msw/node';
+    import { afterAll, afterEach, beforeAll, expect } from 'vitest';
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+    // Aucun handler par défaut : chaque test déclare les réponses dont il a besoin.
+    export const server = setupServer();
+
+    const unhandledRequests = [];
+    server.events.on('request:unhandled', ({ request }) => {
+      unhandledRequests.push(`${request.method} ${new URL(request.url).pathname}`);
+    });
+
+    beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+    afterEach(() => {
+      cleanup();
+      server.resetHandlers();
+      expect(unhandledRequests.splice(0), 'requêtes sans handler').toEqual([]);
+    });
+    afterAll(() => server.close());
+    ```
+
+    Et le composant à tester, `src/FeedbackForm.jsx` :
+
+    ```jsx
+    // src/FeedbackForm.jsx — donner son avis sur un atelier
+    import { useState } from 'react';
+
+    export default function FeedbackForm({ workshopId }) {
+      const [rating, setRating] = useState('');
+      const [comment, setComment] = useState('');
+      const [error, setError] = useState('');
+      const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'sent'
+
+      async function handleSubmit(event) {
+        event.preventDefault();
+        if (status === 'sending') return;
+        if (rating === '') {
+          setError('Choisis une note.');
+          return;
+        }
+        if (comment.trim().length < 10) {
+          setError('Ton commentaire doit contenir au moins 10 caractères.');
+          return;
+        }
+        setError('');
+        setStatus('sending');
+        try {
+          const res = await fetch(`/api/workshops/${workshopId}/feedback`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rating: Number(rating), comment: comment.trim() }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error ?? 'Envoi impossible.');
+          setStatus('sent');
+        } catch (err) {
+          setStatus('idle');
+          setError(err.name === 'TypeError' ? 'Serveur injoignable, réessaie dans un instant.' : err.message);
+        }
+      }
+
+      if (status === 'sent') {
+        return <p role="status">Merci pour ton avis !</p>;
+      }
+
+      return (
+        <form onSubmit={handleSubmit} noValidate>
+          <label htmlFor="rating">Note</label>
+          <select id="rating" value={rating} onChange={(e) => setRating(e.target.value)}>
+            <option value="">— Choisir —</option>
+            {[5, 4, 3, 2, 1].map((n) => (
+              <option key={n} value={n}>
+                {n} sur 5
+              </option>
+            ))}
+          </select>
+          <label htmlFor="comment">Commentaire</label>
+          <textarea
+            id="comment"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            aria-describedby={error ? 'feedback-error' : undefined}
+          />
+          {error && (
+            <p id="feedback-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" aria-disabled={status === 'sending'}>
+            {status === 'sending' ? 'Envoi…' : 'Envoyer mon avis'}
+          </button>
+        </form>
+      );
+    }
+    ```
+
+    L’API attend `POST /api/workshops/:id/feedback` avec le corps
+    `{ "rating": <nombre de 1 à 5>, "comment": "<texte sans espaces autour>" }`. Elle répond
+    `201` avec `{ "id": … }` en cas de succès, ou un code d’erreur avec `{ "error": "<message>" }`.
+    Aucun serveur réel n’est nécessaire : tous les échanges sont simulés avec MSW.
+
+    Écris `src/FeedbackForm.test.jsx`, qui rend `<FeedbackForm workshopId={3} />` et vérifie
+    au moins ces six comportements :
+
+    1. sans note, l’envoi affiche « Choisis une note. » ;
+    2. un commentaire de moins de 10 caractères **une fois les espaces retirés** affiche le
+       message prévu, relié au champ (vérifie-le par sa description accessible) ;
+    3. un envoi valide affiche « Merci pour ton avis ! » et le corps reçu par le serveur
+       contient la note **sous forme de nombre** et le commentaire nettoyé ;
+    4. une erreur de l’API (par exemple 404 avec `{ "error": "Atelier introuvable." }`)
+       affiche son message et conserve la saisie ;
+    5. une panne de réseau affiche « Serveur injoignable, réessaie dans un instant. » ;
+    6. pendant l’envoi, le bouton annonce « Envoi… » et un second clic n’envoie pas de
+       seconde requête.
+
+    Contraintes :
+
+    - requêtes par rôle, nom accessible ou texte uniquement : ni `data-testid`, ni
+      `container.querySelector`, ni classe CSS ;
+    - interactions avec `userEvent.setup()`, jamais `fireEvent` ;
+    - réponses déclarées dans chaque test avec `server.use(...)` ; aucun handler par défaut ;
+    - aucune pause fixe (`setTimeout`, `wait`…), aucun instantané (`toMatchSnapshot`) ;
+    - la suite doit passer avec `npx vitest run --sequence.shuffle`.
+
+    Enfin, **prouve que ta suite protège le composant**. Applique séparément chacune de ces
+    trois modifications du composant, lance la suite, note quel test échoue et avec quel
+    message, puis annule la modification :
+
+    - A : supprimer la ligne `if (status === 'sending') return;` ;
+    - B : remplacer `rating: Number(rating)` par `rating` ;
+    - C : remplacer `comment.trim().length < 10` par `comment.length < 10`.
+  deliverable: |
+    Colle `src/FeedbackForm.test.jsx`, la sortie de `npx vitest run --reporter=verbose`, puis,
+    pour chacune des mutations A, B et C, le nom du test qui a échoué et la ligne d’erreur
+    principale. Termine par trois à cinq phrases : pourquoi tu utilises `findByRole` après
+    l’envoi mais `getByRole` pour l’erreur de validation, et comment tu as obtenu l’état
+    « Envoi… » sans pause fixe.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: user-centric-queries
+        description: Cherche les éléments comme un utilisateur et simule de vraies interactions.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Utilise data-testid, des sélecteurs CSS ou fireEvent, ou ne sait pas expliquer ses requêtes.
+          - score: 1
+            description: Requêtes par rôle dans l’ensemble, mais justifie mal l’ordre de préférence ou confond getBy, queryBy et findBy.
+          - score: 2
+            description: Requêtes par rôle et nom, user-event partout, description accessible vérifiée, et explique ce que chaque requête garantit.
+          - score: 3
+            description: Explique aussi ce que fireEvent laisserait passer et ce qu’un échec de getByRole révèle sur l’accessibilité du composant.
+      - id: network-simulation
+        description: Simule l’API avec MSW et vérifie ce qui est envoyé.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Remplace fetch sans vérifier la requête, ou ne simule pas les erreurs.
+          - score: 1
+            description: Handlers MSW corrects pour le succès, mais corps non vérifié ou cas d’erreur manquants.
+          - score: 2
+            description: server.use par test, corps vérifié (nombre et texte nettoyé), erreur HTTP et HttpResponse.error() distingués.
+          - score: 3
+            description: Explique le rôle de resetHandlers et de la vérification des requêtes sans handler, et ce qu’elle aurait détecté.
+      - id: async-reliability
+        description: Attend les bons états sans pause fixe et explique pourquoi la suite est stable.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Pauses fixes, await oubliés, ou tests qui dépendent de leur ordre.
+          - score: 1
+            description: Suite stable, mais incapable d’expliquer quand attendre et quand lire directement.
+          - score: 2
+            description: findBy après l’envoi, getBy pour un rendu synchrone, réponse en suspens pour l’état « Envoi… », et l’explique.
+          - score: 3
+            description: Relie chaque choix au fonctionnement de React et de Testing Library et prédit l’effet d’un await retiré.
+      - id: mutation-proof
+        description: Prouve que la suite détecte des régressions réelles.
+        maxScore: 2
+        levels:
+          - score: 0
+            description: Mutations non faites, ou résultats inventés ou incohérents avec la suite.
+          - score: 1
+            description: Mutations appliquées, mais n’explique pas pourquoi tel test échoue.
+          - score: 2
+            description: Pour chaque mutation, désigne le test qui échoue et explique quelle assertion l’attrape et pourquoi.
+
+- id: frontend-testing-avec-ia
+  family: AVEC_IA
+  title: Une stratégie de test pour le prêt d’outils
+  summary: Concevoir avec une IA la stratégie et la suite de tests d’une petite application (intégration avec MSW, bout en bout avec Playwright, accessibilité avec axe), trouver ses défauts et défendre chaque choix.
+  estimatedMinutes: 180
+  instructions: |
+    Une association prête des outils à ses adhérents. Son application tient en deux fichiers
+    côté serveur et un composant côté client. Elle n’a aucun test, et l’équipe soupçonne
+    qu’elle contient **au moins deux défauts** qu’une bonne suite révélerait. Tu peux utiliser
+    une IA pour tout ce défi ; tu devras ensuite expliquer et modifier chaque test à l’oral,
+    sans elle.
+
+    Mise en place :
+
+    ```bash
+    npm create vite@latest pret-outils -- --template react --no-interactive
+    cd pret-outils
+    npm install express@5
+    npm install --save-dev vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom msw @playwright/test @axe-core/playwright
+    npx playwright install --with-deps chromium
+    ```
+
+    Dans `index.html`, mets `lang="fr"` sur `<html>` et le titre « Prêt d’outils ». Supprime
+    `src/App.css` et le dossier `src/assets`. Ajoute à `package.json` les scripts
+    `"api": "node server/index.js"`, `"test": "vitest"` et `"test:e2e": "playwright test"`.
+
+    `vite.config.js` :
+
+    ```js
+    // vite.config.js
+    import react from '@vitejs/plugin-react';
+    import { defineConfig } from 'vitest/config';
+
+    export default defineConfig({
+      plugins: [react()],
+      server: { proxy: { '/api': 'http://localhost:3002' } },
+      test: {
+        environment: 'jsdom',
+        include: ['src/**/*.test.{js,jsx}'],
+      },
+    });
+    ```
+
+    `server/app.js` :
+
+    ```js
+    // server/app.js — API du prêt d'outils, données en mémoire
+    import express from 'express';
+
+    const initialTools = [
+      { id: 1, name: 'Perceuse', available: 2 },
+      { id: 2, name: 'Scie sauteuse', available: 1 },
+      { id: 3, name: 'Escabeau', available: 0 },
+    ];
+
+    export function createApp({ allowReset = false } = {}) {
+      const app = express();
+      app.use(express.json());
+
+      let tools = structuredClone(initialTools);
+      let nextLoanId = 1;
+
+      app.get('/api/tools', (req, res) => {
+        res.json(tools);
+      });
+
+      app.post('/api/loans', (req, res) => {
+        const borrower = typeof req.body?.borrower === 'string' ? req.body.borrower.trim() : '';
+        const tool = tools.find((t) => t.id === req.body?.toolId);
+        if (borrower.length < 2 || !tool) {
+          return res.status(400).json({ error: 'Indique ton nom (2 caractères au moins) et un outil.' });
+        }
+        if (tool.available === 0) {
+          return res.status(409).json({ error: `Plus aucun exemplaire de « ${tool.name} » disponible.` });
+        }
+        tool.available -= 1;
+        const loan = { id: nextLoanId++, toolId: tool.id, borrower };
+        res.status(201).json({ loan, available: tool.available });
+      });
+
+      if (allowReset) {
+        app.post('/api/test/reset', (req, res) => {
+          tools = structuredClone(initialTools);
+          nextLoanId = 1;
+          res.status(204).end();
+        });
+      }
+
+      return app;
+    }
+    ```
+
+    `server/index.js` (il sert aussi l’application construite, dossier `dist`) :
+
+    ```js
+    // server/index.js — démarre l'API et sert l'application construite
+    import express from 'express';
+    import { createApp } from './app.js';
+
+    const port = Number(process.env.PORT ?? 3002);
+    const app = createApp({ allowReset: process.env.E2E === '1' });
+    app.use(express.static('dist'));
+
+    app.listen(port, () => {
+      console.log(`Prêt d’outils : http://localhost:${port}`);
+    });
+    ```
+
+    `src/index.css` :
+
+    ```css
+    /* src/index.css */
+    body {
+      margin: 0 auto;
+      max-width: 40rem;
+      padding: 1rem;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: #1f2328;
+      background: #ffffff;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      align-items: end;
+    }
+    ```
+
+    `src/App.jsx` :
+
+    ```jsx
+    // src/App.jsx — liste des outils et emprunt
+    import { useEffect, useState } from 'react';
+
+    async function request(path, options) {
+      const res = await fetch(path, options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? `Erreur ${res.status}`);
+      return data;
+    }
+
+    export default function App() {
+      const [tools, setTools] = useState([]);
+      const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
+      const [borrower, setBorrower] = useState('');
+      const [message, setMessage] = useState('');
+      const [reload, setReload] = useState(0);
+
+      useEffect(() => {
+        let ignore = false;
+        request('/api/tools')
+          .then((data) => {
+            if (ignore) return;
+            setTools(data);
+            setStatus('ready');
+          })
+          .catch(() => {
+            if (!ignore) setStatus('error');
+          });
+        return () => {
+          ignore = true;
+        };
+      }, [reload]);
+
+      async function borrow(tool) {
+        setMessage('');
+        try {
+          const { loan, available } = await request('/api/loans', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ toolId: tool.id, borrower }),
+          });
+          setTools((current) => current.map((t) => (t.id === loan.id ? { ...t, available } : t)));
+          setMessage(`${tool.name} : emprunt enregistré pour ${loan.borrower}.`);
+        } catch (error) {
+          setMessage(error.message);
+        }
+      }
+
+      return (
+        <main>
+          <h1>Prêt d’outils</h1>
+          <div className="toolbar">
+            <p>
+              <label htmlFor="borrower">Ton nom</label>
+              <br />
+              <input id="borrower" value={borrower} onChange={(e) => setBorrower(e.target.value)} />
+            </p>
+            <p>
+              <button type="button" onClick={() => setReload((n) => n + 1)}>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                  <path d="M13 3v4H9M13 7a5 5 0 1 0-1 4" fill="none" stroke="currentColor" />
+                </svg>
+              </button>
+            </p>
+          </div>
+          <p role="status">{message}</p>
+          {status === 'loading' && <p>Chargement…</p>}
+          {status === 'error' && <p>Impossible de charger les outils.</p>}
+          {status === 'ready' && (
+            <ul>
+              {tools.map((tool) => (
+                <li key={tool.id}>
+                  {tool.name} — {tool.available} disponible(s){' '}
+                  <button type="button" onClick={() => borrow(tool)} disabled={tool.available === 0}>
+                    Emprunter
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </main>
+      );
+    }
+    ```
+
+    Pour l’utiliser : `npm run api` dans un terminal, `npm run dev` dans un autre.
+
+    Travail demandé :
+
+    1. **Plan de test.** Un tableau d’au moins huit comportements à vérifier (chargement,
+       erreur de chargement, emprunt, outil épuisé, nom manquant, rechargement…), avec pour
+       chacun le niveau choisi (composant, intégration, bout en bout, accessibilité) et la
+       raison de ce choix.
+    2. **Tests d’intégration** (Vitest, Testing Library, user-event, MSW) : au moins cinq
+       tests de `App`, dont une erreur HTTP, une panne de réseau et la vérification du corps
+       envoyé. Les requêtes sans handler doivent faire échouer le test.
+    3. **Tests de bout en bout** (Playwright, avec `webServer` qui construit puis démarre
+       `server/index.js` avec `E2E=1` sur un port dédié) : au moins un parcours d’emprunt
+       complet sur le vrai serveur remis à zéro avant chaque test, et un état d’erreur forcé
+       avec `page.route`.
+    4. **Accessibilité** : une analyse `@axe-core/playwright` (règles WCAG A et AA) sur au
+       moins deux états de la page.
+    5. **Défauts** : pour chaque défaut trouvé, le test qui le révèle, sa sortie en échec,
+       la cause et la correction minimale. Puis la suite complète au vert.
+    6. **Journal d’usage de l’IA** : les demandes principales que tu lui as faites, et au
+       moins trois corrections que tu as apportées à ses propositions, avec la raison
+       (requête trop technique, pause fixe, assertion sans `await`, mauvais niveau de test…).
+
+    Contraintes : pas de `data-testid` ni de sélecteur CSS dans les tests, pas de pause fixe,
+    pas d’instantané, `workers: 1` ou une justification de ton choix de parallélisme. La suite
+    doit passer avec `npx vitest run --sequence.shuffle` et
+    `npx playwright test --repeat-each 2`.
+  deliverable: |
+    Colle ton plan de test, tes fichiers de test, `playwright.config.js`, ton fichier de
+    préparation de Vitest, puis les sorties de `npx vitest run --reporter=verbose` et de
+    `npx playwright test --repeat-each 2`. Pour chaque défaut : le test, sa sortie en échec,
+    la cause et le correctif (extrait de code). Termine par ton journal d’usage de l’IA.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: test-strategy
+        description: Choisit et justifie le niveau de chaque test.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Pas de plan, ou tout au même niveau sans justification.
+          - score: 1
+            description: Plan présent, mais justifications vagues (« c’est mieux ») ou niveaux incohérents avec le coût.
+          - score: 2
+            description: Chaque niveau justifié par ce qu’il vérifie et ce qu’il coûte ; e2e réservé aux parcours essentiels.
+          - score: 3
+            description: Défend ses arbitrages face à une objection (pourquoi pas tout en e2e, pourquoi pas de test unitaire de request) et sait ce qui reste non couvert.
+      - id: test-quality
+        description: Écrit des tests fiables et centrés sur l’utilisateur à chaque niveau.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Tests instables, dépendants de l’ordre, ou qui ne vérifient rien.
+          - score: 1
+            description: Tests qui passent, mais avec des requêtes techniques, des await manquants ou un serveur jamais remis à zéro.
+          - score: 2
+            description: Rôles et noms, attentes de conditions, MSW strict, remise à zéro et isolation expliquées ; la suite passe mélangée et répétée.
+          - score: 3
+            description: Modifie un test en direct à la demande et explique ce qui le ferait échouer.
+      - id: defects-found
+        description: Révèle, explique et corrige les défauts de l’application par des tests.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Aucun défaut trouvé, ou défaut affirmé sans test qui le montre.
+          - score: 1
+            description: Un défaut trouvé et corrigé, cause mal expliquée.
+          - score: 2
+            description: Les deux défauts trouvés, chacun par un test vu en échec, cause et correctif minimal expliqués.
+          - score: 3
+            description: Explique aussi pourquoi un test naïf ne les aurait pas vus (ordre des emprunts, nom accessible absent).
+      - id: ai-critique
+        description: Montre un regard critique et argumenté sur ce que l’IA a produit.
+        maxScore: 3
+        levels:
+          - score: 0
+            description: Reprend le code de l’IA sans pouvoir l’expliquer.
+          - score: 1
+            description: Journal présent, corrections superficielles ou non justifiées.
+          - score: 2
+            description: Trois corrections justifiées par des notions du cours, et explique sans aide chaque test.
+          - score: 3
+            description: Identifie une erreur que l’IA aurait pu introduire sans qu’aucun test échoue, et la démontre.
+
+- id: frontend-testing-contre-ia
+  family: CONTRE_IA
+  title: La liste d’attente « 100 % testée »
+  summary: Relire un composant React et la suite de tests générés par une IA, prouver ce que les tests laissent passer, puis réécrire une suite fiable.
+  estimatedMinutes: 100
+  instructions: |
+    Un atelier complet propose une liste d’attente. Une IA a écrit le composant et sa suite
+    de tests ; la description de la demande de fusion dit « tous les tests passent ». Ta
+    responsable te demande une revue avant de fusionner.
+
+    L’API réelle (non fournie, documentée ici) :
+
+    - `GET /api/workshops/:id/waitlist` répond `200` avec `{ "count": <nombre de personnes en attente> }` ;
+    - `POST /api/workshops/:id/waitlist` attend `{ "name": "…", "email": "…", "slotId": <nombre> }`
+      et répond `201` avec `{ "position": <nombre> }`, `409` avec `{ "error": "Cette adresse est déjà sur la liste d’attente." }`,
+      ou `400` avec `{ "error": "Données invalides" }`.
+
+    Mise en place :
+
+    ```bash
+    npm create vite@latest liste-attente -- --template react --no-interactive
+    cd liste-attente
+    npm install --save-dev vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom msw
+    ```
+
+    `vite.config.js` :
+
+    ```js
+    import react from '@vitejs/plugin-react';
+    import { defineConfig } from 'vitest/config';
+
+    export default defineConfig({
+      plugins: [react()],
+      test: {
+        environment: 'jsdom',
+        setupFiles: ['./src/test/setup.js'],
+      },
+    });
+    ```
+
+    `src/QueueCount.jsx` :
+
+    ```jsx
+    // src/QueueCount.jsx
+    export default function QueueCount({ count }) {
+      if (count === null) return null;
+      return <p>{count} personne(s) déjà en attente</p>;
+    }
+    ```
+
+    `src/WaitlistForm.jsx` :
+
+    ```jsx
+    // src/WaitlistForm.jsx
+    import { useEffect, useState } from 'react';
+    import QueueCount from './QueueCount.jsx';
+
+    const slots = [
+      { id: 1, label: 'Samedi matin' },
+      { id: 2, label: 'Samedi après-midi' },
+      { id: 3, label: 'Dimanche matin' },
+    ];
+
+    export default function WaitlistForm({ workshop }) {
+      const [count, setCount] = useState(null);
+      const [values, setValues] = useState({ name: '', email: '', slot: '' });
+      const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'done' | 'error'
+      const [message, setMessage] = useState('');
+
+      useEffect(() => {
+        const controller = new AbortController();
+        fetch(`/api/waitlists/${workshop.id}`, { signal: controller.signal })
+          .then((res) => res.json())
+          .then((data) => setCount(data.count))
+          .catch(() => {});
+        return () => controller.abort();
+      }, [workshop.id]);
+
+      function handleChange(event) {
+        setValues({ ...values, [event.target.name]: event.target.value });
+      }
+
+      async function handleSubmit(event) {
+        event.preventDefault();
+        if (!values.name.trim() || !values.email.includes('@') || !values.slot) {
+          setStatus('error');
+          setMessage('Remplis tous les champs.');
+          return;
+        }
+        setStatus('sending');
+        try {
+          const res = await fetch(`/api/workshops/${workshop.id}/waitlist`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(values),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          setStatus('done');
+          setMessage(`Tu es sur la liste d’attente, en position ${data.position}.`);
+        } catch (error) {
+          setStatus('error');
+          setMessage(error.message);
+        }
+      }
+
+      return (
+        <form data-testid="waitlist-form" onSubmit={handleSubmit}>
+          <h2>Liste d’attente : {workshop.title}</h2>
+          <QueueCount count={count} />
+          <label htmlFor="name">Nom</label>
+          <input
+            id="name"
+            name="name"
+            data-testid="name-input"
+            value={values.name}
+            onChange={handleChange}
+          />
+          <label htmlFor="email">Adresse électronique</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            data-testid="email-input"
+            value={values.email}
+            onChange={handleChange}
+          />
+          <select name="slot" data-testid="slot-select" value={values.slot} onChange={handleChange}>
+            <option value="">Créneau préféré</option>
+            {slots.map((slot) => (
+              <option key={slot.id} value={slot.id}>
+                {slot.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className={status === 'sending' ? 'btn is-loading' : 'btn'}
+            data-testid="submit-button"
+          >
+            {status === 'sending' ? 'Envoi…' : 'Rejoindre la liste'}
+          </button>
+          {message && (
+            <p role={status === 'error' ? 'alert' : 'status'} data-testid="message">
+              {message}
+            </p>
+          )}
+        </form>
+      );
+    }
+    ```
+
+    `src/test/handlers.js` :
+
+    ```js
+    // src/test/handlers.js
+    import { http, HttpResponse } from 'msw';
+
+    export const waitlist = ['awa@example.fr', 'jo@example.fr', 'lina@example.fr', 'sam@example.fr'];
+
+    export const handlers = [
+      http.get('/api/workshops/:id/waitlist', () => HttpResponse.json({ count: waitlist.length })),
+      http.post('/api/workshops/:id/waitlist', async ({ request }) => {
+        const body = await request.json();
+        if (waitlist.includes(body.email)) {
+          return HttpResponse.json(
+            { error: 'Cette adresse est déjà sur la liste d’attente.' },
+            { status: 409 },
+          );
+        }
+        waitlist.push(body.email);
+        return HttpResponse.json({ position: waitlist.length }, { status: 201 });
+      }),
+    ];
+    ```
+
+    `src/test/setup.js` :
+
+    ```js
+    // src/test/setup.js
+    import '@testing-library/jest-dom/vitest';
+    import { cleanup } from '@testing-library/react';
+    import { setupServer } from 'msw/node';
+    import { afterAll, afterEach, beforeAll } from 'vitest';
+    import { handlers } from './handlers.js';
+
+    export const server = setupServer(...handlers);
+
+    beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+    afterEach(() => {
+      cleanup();
+      server.resetHandlers();
+    });
+    afterAll(() => server.close());
+    ```
+
+    `src/WaitlistForm.test.jsx` :
+
+    ```jsx
+    // src/WaitlistForm.test.jsx
+    import { fireEvent, render, screen } from '@testing-library/react';
+    import { describe, expect, it, vi } from 'vitest';
+    import QueueCount from './QueueCount.jsx';
+    import WaitlistForm from './WaitlistForm.jsx';
+
+    vi.mock('./QueueCount.jsx', () => ({ default: vi.fn(() => null) }));
+
+    const workshop = { id: 7, title: 'Cuisine anti-gaspillage' };
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function fillForm() {
+      fireEvent.change(screen.getByTestId('name-input'), { target: { value: 'Léo Martin' } });
+      fireEvent.change(screen.getByTestId('email-input'), { target: { value: 'leo@example.fr' } });
+      fireEvent.change(screen.getByTestId('slot-select'), { target: { value: '2' } });
+    }
+
+    describe('WaitlistForm', () => {
+      it('affiche le formulaire', () => {
+        const { container } = render(<WaitlistForm workshop={workshop} />);
+        expect(container).toMatchSnapshot();
+      });
+
+      it('affiche le nombre de personnes en attente', async () => {
+        render(<WaitlistForm workshop={workshop} />);
+        await wait(50);
+        expect(QueueCount).toHaveBeenCalled();
+      });
+
+      it('refuse un formulaire incomplet', () => {
+        render(<WaitlistForm workshop={workshop} />);
+        fireEvent.submit(screen.getByTestId('waitlist-form'));
+        expect(screen.getByTestId('message')).toHaveTextContent('Remplis tous les champs.');
+      });
+
+      it('inscrit une personne sur la liste', async () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch');
+        render(<WaitlistForm workshop={workshop} />);
+        fillForm();
+        fireEvent.submit(screen.getByTestId('waitlist-form'));
+        expect(screen.getByTestId('submit-button').classList.contains('is-loading')).toBe(true);
+        await wait(100);
+        expect(fetchSpy).toHaveBeenCalled();
+        screen.findByText('Tu es sur la liste d’attente, en position 5.');
+      });
+
+      it('signale une adresse déjà inscrite', async () => {
+        render(<WaitlistForm workshop={workshop} />);
+        fillForm();
+        fireEvent.submit(screen.getByTestId('waitlist-form'));
+        await wait(100);
+        expect(screen.getByTestId('message')).toHaveTextContent(
+          'Cette adresse est déjà sur la liste d’attente.',
+        );
+      });
+    });
+    ```
+
+    Lance `npx vitest run --reporter=verbose` : les cinq tests passent (le premier passage
+    écrit un fichier dans `src/__snapshots__`).
+
+    Travail demandé :
+
+    1. **Revue.** Liste les défauts que tu trouves, dans le composant **et** dans les tests.
+       Pour chacun : où, quel risque concret pour un utilisateur ou pour l’équipe, et une
+       **preuve exécutée** (un test, une commande, une modification du composant qui devrait
+       faire échouer un test et ne le fait pas), avec sa sortie.
+    2. **Correction.** Corrige le composant et réécris la configuration et la suite de tests.
+    3. **Preuve inverse.** Montre que ta nouvelle suite échoue sur le composant d’origine et
+       passe sur le tien, y compris avec `npx vitest run --sequence.shuffle`.
+
+    Contraintes : garde l’API telle qu’elle est documentée ; n’utilise pas d’IA pour la revue.
+  deliverable: |
+    Colle ta liste de défauts (fichier, ligne ou test, risque, preuve et sa sortie), le code
+    corrigé de `WaitlistForm.jsx`, de `src/test/setup.js`, de `src/test/handlers.js` et de la
+    suite de tests, puis les sorties de ta suite sur le composant d’origine et sur ta version.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: masked-bugs
+        description: Trouve les défauts du composant que la suite laisse passer et les prouve par un test.
+        maxScore: 3
+      - id: empty-assertions
+        description: Démontre, en cassant le composant, quels tests ne vérifient rien.
+        maxScore: 3
+      - id: flaky-and-fragile
+        description: Explique quels tests sont instables ou fragiles, et pourquoi.
+        maxScore: 3
+      - id: reliable-rewrite
+        description: Réécrit une suite fiable et la défend face à des modifications demandées.
+        maxScore: 3
+
+- id: frontend-testing-apres-ia
+  family: APRES_IA
+  title: La bourse aux livres et ses tests capricieux
+  summary: Reprendre une suite Playwright existante, la rendre fiable sans tout réécrire, puis traiter deux tickets en écrivant d’abord le test qui reproduit le problème.
+  estimatedMinutes: 120
+  instructions: |
+    Une bourse aux livres de quartier a une petite application et une suite de tests de bout
+    en bout écrite il y a quelques mois avec une IA. L’équipe te confie trois tickets. Fais
+    évoluer le projet existant **sans le régénérer** : chaque modification doit être ciblée
+    et justifiée.
+
+    Mise en place :
+
+    ```bash
+    npm create vite@latest bourse-livres -- --template react --no-interactive
+    cd bourse-livres
+    npm install express@5
+    npm install --save-dev @playwright/test @axe-core/playwright
+    npx playwright install --with-deps chromium
+    ```
+
+    Dans `index.html`, mets `lang="fr"` sur `<html>` et le titre « Bourse aux livres ».
+    Supprime `src/App.css` et le dossier `src/assets`. Ajoute à `package.json` les scripts
+    `"api": "node server/index.js"` et `"test:e2e": "playwright test"`.
+
+    `vite.config.js` :
+
+    ```js
+    // vite.config.js
+    import react from '@vitejs/plugin-react';
+    import { defineConfig } from 'vite';
+
+    export default defineConfig({
+      plugins: [react()],
+      server: { proxy: { '/api': 'http://localhost:3003' } },
+    });
+    ```
+
+    `server/app.js` :
+
+    ```js
+    // server/app.js — API de la bourse aux livres, données en mémoire
+    import express from 'express';
+
+    const initialBooks = [
+      { id: 1, title: 'Le Petit Prince', author: 'Antoine de Saint-Exupéry', copies: 1 },
+      { id: 2, title: 'L’Étranger', author: 'Albert Camus', copies: 2 },
+      { id: 3, title: 'Les Misérables', author: 'Victor Hugo', copies: 0 },
+    ];
+
+    export function createApp({ allowReset = false } = {}) {
+      const app = express();
+      app.use(express.json());
+
+      let books = structuredClone(initialBooks);
+
+      app.get('/api/books', (req, res) => {
+        res.json(books);
+      });
+
+      app.post('/api/reservations', (req, res) => {
+        const reader = typeof req.body?.reader === 'string' ? req.body.reader.trim() : '';
+        const book = books.find((b) => b.id === req.body?.bookId);
+        if (reader.length < 2 || !book) {
+          return res.status(400).json({ error: 'Indique ton nom (2 caractères au moins).' });
+        }
+        if (book.copies === 0) {
+          return res.status(409).json({ error: `« ${book.title} » n’est plus disponible.` });
+        }
+        book.copies -= 1;
+        res.status(201).json({ bookId: book.id, copies: book.copies });
+      });
+
+      if (allowReset) {
+        app.post('/api/test/reset', (req, res) => {
+          books = structuredClone(initialBooks);
+          res.status(204).end();
+        });
+      }
+
+      return app;
+    }
+    ```
+
+    `server/index.js` :
+
+    ```js
+    // server/index.js — démarre l'API et sert l'application construite
+    import express from 'express';
+    import { createApp } from './app.js';
+
+    const port = Number(process.env.PORT ?? 3003);
+    const app = createApp({ allowReset: process.env.E2E === '1' });
+    app.use(express.static('dist'));
+
+    app.listen(port, () => {
+      console.log(`Bourse aux livres : http://localhost:${port}`);
+    });
+    ```
+
+    `src/index.css` :
+
+    ```css
+    /* src/index.css */
+    body {
+      margin: 0 auto;
+      max-width: 40rem;
+      padding: 1rem;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: #1f2328;
+      background: #ffffff;
+    }
+
+    .book {
+      margin-bottom: 1rem;
+    }
+
+    .author {
+      color: #8f8f8f;
+      font-size: 0.9rem;
+    }
+    ```
+
+    `src/App.jsx` :
+
+    ```jsx
+    // src/App.jsx — réserver un livre
+    import { useEffect, useState } from 'react';
+
+    async function request(path, options) {
+      const res = await fetch(path, options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      return data;
+    }
+
+    export default function App() {
+      const [books, setBooks] = useState([]);
+      const [loadError, setLoadError] = useState(null);
+      const [reader, setReader] = useState('');
+      const [message, setMessage] = useState('');
+
+      useEffect(() => {
+        let ignore = false;
+        request('/api/books')
+          .then((data) => {
+            if (!ignore) setBooks(data);
+          })
+          .catch((error) => {
+            if (!ignore) setLoadError(error.message);
+          });
+        return () => {
+          ignore = true;
+        };
+      }, []);
+
+      async function reserve(book) {
+        setMessage('');
+        try {
+          const { copies } = await request('/api/reservations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bookId: book.id, reader }),
+          });
+          setBooks((current) => current.map((b) => (b.id === book.id ? { ...b, copies } : b)));
+          setMessage(`Réservation confirmée : « ${book.title} ».`);
+        } catch (error) {
+          setMessage(`Erreur : ${error.message}`);
+        }
+      }
+
+      return (
+        <main>
+          <h1>Bourse aux livres</h1>
+          <label htmlFor="reader">Ton nom</label>
+          <input id="reader" value={reader} onChange={(e) => setReader(e.target.value)} />
+          <p role="status">{message}</p>
+          {loadError && <p role="alert">Erreur : {loadError}</p>}
+          <ul>
+            {books.map((book) => (
+              <li key={book.id} className="book">
+                <strong>{book.title}</strong>
+                <p className="author">{book.author}</p>
+                <p>{book.copies} exemplaire(s)</p>
+                <button type="button" onClick={() => reserve(book)} disabled={book.copies === 0}>
+                  Réserver
+                </button>
+              </li>
+            ))}
+          </ul>
+        </main>
+      );
+    }
+    ```
+
+    `playwright.config.js` :
+
+    ```js
+    // playwright.config.js
+    import { defineConfig, devices } from '@playwright/test';
+
+    export default defineConfig({
+      testDir: './e2e',
+      fullyParallel: true,
+      reporter: 'list',
+      use: {
+        baseURL: 'http://localhost:3103',
+      },
+      projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+      webServer: {
+        command: 'npm run build && node server/index.js',
+        url: 'http://localhost:3103',
+        env: { PORT: '3103', E2E: '1' },
+        reuseExistingServer: !process.env.CI,
+      },
+    });
+    ```
+
+    `e2e/livres.spec.js` :
+
+    ```js
+    // e2e/livres.spec.js
+    import { expect, test } from '@playwright/test';
+
+    test('affiche la liste des livres', async ({ page }) => {
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      await expect(page.locator('ul > li')).toHaveCount(3);
+      await expect(page.locator('ul > li:nth-child(1) p:nth-child(3)')).toHaveText('1 exemplaire(s)');
+    });
+
+    test('réserve un livre', async ({ page }) => {
+      await page.goto('/');
+      await page.fill('#reader', 'Awa Diallo');
+      await page.waitForTimeout(500);
+      await page.click('ul > li:nth-child(1) button');
+      await page.waitForTimeout(500);
+      await expect(page.locator('ul > li:nth-child(1) p:nth-child(3)')).toHaveText('0 exemplaire(s)');
+      expect(page.getByText('Réservation confirmée : « Le Petit Prince ».')).toBeVisible();
+    });
+
+    test('un livre sans exemplaire ne se réserve pas', async ({ page }) => {
+      await page.goto('/');
+      await page.waitForTimeout(500);
+      await expect(page.locator('ul > li:nth-child(3) button')).toBeDisabled();
+    });
+    ```
+
+    Sur le poste de la personne qui l’a écrite, `npx playwright test` passe. Les tickets :
+
+    1. **« Tests instables »** : chaque nuit, l’intégration continue lance
+       `npx playwright test --repeat-each 3` pour repérer les tests instables, et ce travail
+       échoue. La suite est aussi jugée trop lente. Rends-la fiable et rapide **sans supprimer
+       de test**, sans relances (`retries`) et sans augmenter les délais d’attente. Explique la
+       cause de chaque échec.
+    2. **« Page vide pendant la panne »** : pendant une maintenance, l’API répondait `503`
+       avec `{ "error": "Service indisponible, réessaie plus tard." }`. Une lectrice signale
+       que la page restait vide, sans aucun message. Écris d’abord un test de bout en bout qui
+       reproduit ce cas, vois-le échouer, puis corrige l’application.
+    3. **« Accessibilité »** : ajoute une analyse `@axe-core/playwright` (règles WCAG A et AA)
+       de la page d’accueil, et corrige ce qu’elle signale en changeant le moins possible
+       l’apparence.
+
+    À la fin, `npx playwright test --repeat-each 3` doit passer.
+  deliverable: |
+    Pour chaque ticket : les sorties avant et après, la cause, et le code modifié (fichiers
+    complets ou extraits clairement situés). Colle aussi `e2e/livres.spec.js` et
+    `playwright.config.js` dans leur version finale, et la sortie finale de
+    `npx playwright test --repeat-each 3`.
+  rubric:
+    passRatio: 0.7
+    criteria:
+      - id: flaky-diagnosis
+        description: Diagnostique chaque cause d’instabilité ou de lenteur de la suite fournie.
+        maxScore: 3
+      - id: playwright-mechanisms
+        description: Explique les mécanismes de Playwright qui rendent la suite fiable.
+        maxScore: 3
+      - id: regression-tests
+        description: Reproduit les tickets 2 et 3 par des tests vus en échec, puis corrigés.
+        maxScore: 3
+      - id: targeted-fixes
+        description: Corrige l’application de façon ciblée et justifiée.
+        maxScore: 2
