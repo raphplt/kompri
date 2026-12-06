@@ -94,7 +94,9 @@ async function run(code: string) {
         () => undefined,
         (error: unknown) => error,
       ),
-      new Promise<undefined>((resolve) => setTimeout(resolve, 200)),
+      new Promise<undefined>((resolve) =>
+        setTimeout(() => resolve(undefined), 200),
+      ),
     ]);
     // Leave time for a rejection nobody handles to be reported.
     await new Promise((resolve) => setTimeout(resolve, 10));
