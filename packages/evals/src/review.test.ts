@@ -160,7 +160,7 @@ describe('kit', async () => {
         lessons: [],
         references: [
           {
-            ...kitData(content, [reference]).references[0]!,
+            ...kitData(content, [reference], { skills: [] }).references[0]!,
             submission: '</script><script>alert(1)</script>',
           },
         ],

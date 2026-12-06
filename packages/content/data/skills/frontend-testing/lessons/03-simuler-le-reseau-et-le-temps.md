@@ -42,6 +42,23 @@ Les deux fonctionnent (essais faits), mais elles ont trois défauts quand l’ap
 3. **Rien ne signale une requête imprévue.** `vi.fn()` répond `undefined` à n’importe quel
    appel ; le code plante plus loin, avec un message sans rapport.
 
+:::warning[Une doublure de module : `vi.mock`]
+Tu croiseras aussi `vi.mock`, qui remplace **tout un module** importé, par exemple un
+composant enfant, dans un fichier de test :
+
+```jsx
+vi.mock('./components/WorkshopList.jsx', () => ({ default: vi.fn(() => null) }));
+```
+
+Vitest remonte cet appel en tête du fichier : `App` reçoit alors une fonction doublure qui
+n’affiche rien. Un test peut ensuite vérifier `expect(WorkshopList).toHaveBeenCalled()`, mais
+cela prouve seulement que React a appelé la fonction : essai fait, ce test passe même quand
+l’API renvoie une liste vide et que la page n’affiche aucun atelier. C’est un détail
+d’implémentation (leçon 1). Réserve `vi.mock` aux modules impossibles à exécuter dans un test,
+jamais pour éviter d’afficher un enfant.
+
+:::
+
 La solution consiste à simuler le réseau **au niveau des requêtes** : décrire « quand une
 requête `GET /api/workshops` arrive, réponds ceci », et laisser le code appeler `fetch`
 normalement. C’est ce que fait **Mock Service Worker** (MSW).

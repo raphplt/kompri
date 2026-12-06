@@ -16,8 +16,8 @@ sources:
 Une interface accessible peut être utilisée par tout le monde : au clavier seul, avec un
 lecteur d’écran qui lit la page à voix haute, avec une vue faible ou une perception réduite
 des couleurs. Les règles de référence sont les **WCAG** (*Web Content Accessibility
-Guidelines*), publiées par le W3C ; en France, le **RGAA** s’appuie sur elles et s’impose aux
-services publics.
+Guidelines*), publiées par le W3C ; en France, le **RGAA** s’appuie sur elles et s’impose
+notamment aux services publics.
 
 Tes tests vérifient déjà une partie de l’accessibilité sans le dire : `getByRole('textbox',
 { name: 'Nom' })` échoue si le champ n’a pas de nom accessible, `toHaveAccessibleDescription`

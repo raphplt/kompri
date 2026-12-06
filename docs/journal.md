@@ -3,6 +3,20 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 6 décembre 2026 (suite) — Cours « Tester une interface »
+
+- Six leçons et quatre défis sur une application fil rouge (Vite, React, Express) : Vitest
+  et Testing Library, requêtes par rôle, MSW pour simuler le réseau, minuteurs et date
+  simulés, tests fiables (ordre aléatoire, attentes), Playwright de bout en bout et audit
+  d’accessibilité avec axe. Sorties citées obtenues en exécutant les suites avec les
+  versions annoncées.
+- Relecture indépendante : toutes les suites rejouées, chaque défaut des clés privées
+  prouvé par exécution. Le renommage `onUnhandledRequest` → `onUnhandledFrame` de MSW 3 a
+  été confirmé dans le code du paquet. Corrections : l’exemple de test daté qui casse « le
+  lendemain » devient reproductible (heure figée), un fichier décrit mais absent ajouté,
+  `vi.mock` expliqué avant que le défi CONTRE_IA ne le fasse juger, nuances sur le
+  rapporteur de Vitest, le clavier selon le système et le champ du RGAA.
+
 ## 6 décembre 2026 (suite) — Cours « Déboguer méthodiquement »
 
 - Six leçons (~20 000 mots) et quatre défis : lire une erreur et sa pile, erreurs

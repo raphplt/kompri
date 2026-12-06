@@ -410,7 +410,7 @@
 
 - id: frontend-testing
   domain: quality
-  status: draft
+  status: published
   title: Tester une interface
   description: Vérifier une interface comme l’utilise une personne, du composant au parcours.
   estimatedHours: 6

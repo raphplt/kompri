@@ -565,7 +565,10 @@ test('inscription entièrement au clavier', async ({ page }) => {
 - Le premier `Tab` atteint le champ « Nom » : aucun élément focalisable ne le précède. On
   attend d’abord le titre « Ateliers à venir », sinon le formulaire ne serait pas encore là.
 - Dans la liste, la flèche vers le bas passe de « — Choisir — » (option vide) au
-  premier atelier, « Réparer son vélo ».
+  premier atelier, « Réparer son vélo ». Ce comportement des flèches sur une liste fermée
+  dépend du système : ce test a été vérifié sous Linux ; sous macOS, les flèches ouvrent
+  normalement la liste au lieu de changer l’option, et cette étape peut demander une
+  adaptation.
 - Les `toBeFocused` documentent l’ordre de tabulation : si quelqu’un ajoute un lien ou un
   bouton entre deux champs, le test le signale. C’est une vérification que l’outil
   d’accessibilité de la leçon 6 ne fait pas.

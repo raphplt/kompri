@@ -125,8 +125,9 @@ les doublures.
 
 ### Le DOM : `cleanup`
 
-Le fichier de préparation de la leçon 1 appelle `cleanup()` après chaque test. Retire cette
-ligne et lance ces deux tests :
+Tu as vu dans la compétence « React : données et formulaires » pourquoi le fichier de
+préparation appelle `cleanup()` après chaque test. Revois l’effet de son absence sous l’angle
+de l’ordre des tests : retire cette ligne et lance ces deux tests.
 
 ```jsx
 // src/flaky/cleanup.test.jsx
@@ -331,7 +332,8 @@ Le second test a hérité du `console.error` muet : le message n’apparaît nul
 vraie suite, ce serait pire qu’un échec : les avertissements `act(...)` et les erreurs de
 React de tous les tests suivants du fichier disparaîtraient en silence.
 
-Vitest 5 distingue trois niveaux de remise à zéro :
+Vitest 5 distingue trois niveaux de remise à zéro des doublures, plus une option pour
+`vi.stubGlobal` :
 
 | Option de configuration | Effet entre les tests | Par défaut |
 | --- | --- | --- |
@@ -372,8 +374,23 @@ export function countdown(dateString, now = new Date()) {
 }
 ```
 
-Un test écrit le 6 décembre 2026 vérifie `expect(countdown('2027-01-16')).toBe('dans 41
-jours')`. Il passe ce jour-là. Le lendemain :
+Imagine un test écrit le 6 décembre 2026 : `expect(countdown('2027-01-16')).toBe('dans 41
+jours')`. Ce jour-là, il passe. Dès le lendemain, il échoue, sans que le code ait changé. Pas
+besoin d’attendre pour le constater : ce fichier rejoue ce test **le 7 décembre 2026**, en
+figeant l’horloge avec les outils de la leçon 3. Son résultat est le même quel que soit le
+jour où tu le lances.
+
+```js
+// src/lib/countdown.flaky.test.js — le test du 6 décembre, rejoué le lendemain
+import { expect, it, vi } from 'vitest';
+import { countdown } from './countdown.js';
+
+it('compte les jours jusqu’à l’atelier', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-07T10:00:00Z')); // le lendemain de l’écriture du test
+  expect(countdown('2027-01-16')).toBe('dans 41 jours'); // valeur juste… la veille
+});
+```
 
 ```text
 AssertionError: expected 'dans 40 jours' to be 'dans 41 jours' // Object.is equality
@@ -382,7 +399,8 @@ Expected: "dans 41 jours"
 Received: "dans 40 jours"
 ```
 
-Deux façons de contrôler la date, toutes deux vues en leçon 3 pour la première :
+Supprime ce fichier après l’essai : il échoue exprès. Deux façons de contrôler la date, la
+première vue en leçon 3 :
 
 ```js
 // src/lib/countdown.test.js
@@ -668,14 +686,40 @@ trop permissive, y contribuait aussi ; `'Erreur : Panne'` aurait échoué.
 
 Vitest sait relancer un test en échec : `--retry=3`, ou l’option `retry` dans la
 configuration. Prends un test à pause fixe face à un serveur dont la durée de réponse varie
-entre 0 et 100 ms (`await delay(Math.random() * 100)` dans le handler). Avec le rapporteur par
-défaut, `npx vitest run src/flaky/random.test.jsx --retry=3` affiche simplement :
+entre 0 et 100 ms :
+
+```jsx
+// src/flaky/random.test.jsx
+import { render, screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
+import { expect, it } from 'vitest';
+import App from '../App.jsx';
+import { server } from '../test/server.js';
+
+it('attente fixe, serveur irrégulier', async () => {
+  server.use(
+    http.get('/api/workshops', async () => {
+      await delay(Math.random() * 100); // entre 0 et 100 ms
+      return HttpResponse.json([]);
+    }),
+  );
+  render(<App />);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(screen.getByRole('heading', { name: 'Ateliers à venir' })).toBeInTheDocument();
+});
+```
+
+Avec le rapporteur par défaut, `npx vitest run src/flaky/random.test.jsx --retry=3` affiche
+souvent seulement :
 
 ```text
  ✓ src/flaky/random.test.jsx (1 test) 215ms
 ```
 
-Il faut `--reporter=verbose` pour voir ce qui s’est passé :
+Ce rapporteur ne détaille un test que s’il dépasse 300 ms (seuil `slowTestThreshold`) : la
+mention des relances n’apparaît alors que par hasard. Il faut `--reporter=verbose` pour la voir
+à chaque fois :
 
 ```text
  ✓ src/flaky/random.test.jsx > attente fixe, serveur irrégulier 296ms (retry x2)
@@ -768,8 +812,10 @@ Ce que chaque ligne empêche :
 | `request:unhandled` + `expect` | un test qui passe grâce à une requête imprévue |
 
 `vi.unstubAllGlobals()` a disparu du fichier : l’option `unstubGlobals` le remplace. Avec
-cette configuration, toute la suite passe aussi avec `--sequence.shuffle`, quelle que soit la
-graine : c’est un bon contrôle à ajouter de temps en temps.
+cette configuration, et une fois retirés les deux fichiers qui échouent exprès
+(`src/flaky/wait.test.jsx` et `src/flaky/random.test.jsx`), toute la suite passe aussi avec
+`--sequence.shuffle`, quelle que soit la graine : c’est un bon contrôle à ajouter de temps en
+temps.
 
 ## Pièges courants
 
