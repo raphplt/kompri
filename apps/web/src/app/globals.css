@@ -326,6 +326,16 @@ h3,
   border-radius: 9999px;
   background: #3a3f63;
 }
+/* On a phone the action buttons need the room the decoration takes. */
+@media (max-width: 30rem) {
+  .code-dots {
+    display: none;
+  }
+  .code-header {
+    gap: 0.25rem;
+    padding-left: 0.6rem;
+  }
+}
 .code-language {
   flex: 1;
   font-family: var(--font-mono);

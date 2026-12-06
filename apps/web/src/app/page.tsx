@@ -112,7 +112,7 @@ function OralMockup() {
           {m.tutor}
         </div>
       </div>
-      <div className="slide-in slide-delay-2 absolute right-2 -bottom-8 flex items-center gap-3 rounded-2xl border border-success/30 bg-raised px-4 py-3 shadow-[var(--shadow-lift)] sm:-right-6 lg:-right-10">
+      <div className="slide-in slide-delay-2 absolute right-2 -bottom-12 flex sm:-bottom-8 items-center gap-3 rounded-2xl border border-success/30 bg-raised px-4 py-3 shadow-[var(--shadow-lift)] sm:-right-6 lg:-right-10">
         <span className="grid size-9 place-items-center rounded-full bg-success-soft text-success">
           <Trophy className="size-5" />
         </span>

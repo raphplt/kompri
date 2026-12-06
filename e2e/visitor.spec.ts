@@ -21,6 +21,17 @@ test('a visitor browses the path, a skill and a lesson', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('a visitor jumps to a domain of the path', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.getByRole('heading', { name: 'Qualité et sécurité' });
+  await expect(heading).not.toBeInViewport();
+  await page
+    .getByRole('navigation', { name: 'Aller à un domaine' })
+    .getByRole('link', { name: /Qualité et sécurité/ })
+    .click();
+  await expect(heading).toBeInViewport();
+});
+
 test('a visitor runs and edits a lesson example in the sandbox', async ({
   page,
 }) => {

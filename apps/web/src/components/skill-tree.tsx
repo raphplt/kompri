@@ -40,15 +40,56 @@ export function SkillTree({
   progress: ProgressResponse | null;
 }) {
   const titles = new Map(tree.skills.map((s) => [s.id, s.title]));
+  const domains = tree.domains
+    .map((domain) => {
+      const skills = tree.skills.filter((s) => s.domain === domain.id);
+      return {
+        domain,
+        skills,
+        Icon: domainIcons[domain.id] ?? Compass,
+        validated: progress
+          ? skills.filter((s) => stateOf(progress, s) === 'validated').length
+          : null,
+      };
+    })
+    .filter(({ skills }) => skills.length > 0);
   return (
     <div className="space-y-14">
-      {tree.domains.map((domain, index) => {
-        const skills = tree.skills.filter((s) => s.domain === domain.id);
-        if (!skills.length) return null;
-        const Icon = domainIcons[domain.id] ?? Compass;
-        const validated = progress
-          ? skills.filter((s) => stateOf(progress, s) === 'validated').length
-          : null;
+      <nav aria-label={fr.tree.domainsNav}>
+        <ul className="flex flex-wrap gap-2">
+          {domains.map(({ domain, skills, Icon, validated }) => (
+            <li key={domain.id}>
+              <a
+                href={`#domaine-${domain.id}`}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-raised py-1.5 pr-2 pl-3 text-sm font-semibold shadow-[var(--shadow-soft)] transition hover:border-accent/50 hover:text-accent"
+              >
+                <Icon aria-hidden="true" className="size-4 text-accent" />
+                {domain.title}
+                <span className="rounded-full bg-sunken px-2 py-0.5 text-xs text-muted">
+                  {validated === null ? (
+                    <>
+                      {skills.length}
+                      <span className="sr-only">
+                        {' '}
+                        {fr.tree.skillsLabel(skills.length)}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      {validated} / {skills.length}
+                      <span className="sr-only">
+                        {' '}
+                        {fr.tree.validatedLabel(validated)}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {domains.map(({ domain, skills, Icon, validated }, index) => {
         return (
           <section key={domain.id} aria-labelledby={`domaine-${domain.id}`}>
             <div className="mb-5 flex flex-wrap items-center gap-4">
@@ -58,11 +99,14 @@ export function SkillTree({
               >
                 <Icon className="size-6" />
               </span>
-              <div className="flex-1">
+              <div className="min-w-56 flex-1">
                 <p className="text-xs font-bold tracking-widest text-faint uppercase">
                   {fr.tree.domain} {String(index + 1).padStart(2, '0')}
                 </p>
-                <h3 id={`domaine-${domain.id}`} className="text-2xl font-bold">
+                <h3
+                  id={`domaine-${domain.id}`}
+                  className="scroll-mt-32 text-2xl font-bold"
+                >
                   {domain.title}
                 </h3>
                 <p className="text-sm text-muted">{domain.description}</p>

@@ -46,77 +46,80 @@ async function Header() {
   }
   const label = 'max-md:sr-only';
   return (
-    <header className="sticky top-0 z-30 border-b border-line/80 bg-raised/80 backdrop-blur-xl supports-[backdrop-filter]:bg-raised/70">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 rounded-lg font-display text-xl font-extrabold tracking-tight"
-        >
-          <LogoMark />
-          <span>{fr.title}</span>
-        </Link>
-        <nav
-          aria-label="Navigation principale"
-          className="flex items-center gap-0.5 text-sm font-medium whitespace-nowrap sm:gap-1"
-        >
-          <NavLink href="/#parcours" className="max-sm:hidden">
-            <Map aria-hidden="true" className="size-4" />
-            <span className={label}>{fr.nav.path}</span>
-          </NavLink>
-          <NavLink href="/recherche">
-            <Search aria-hidden="true" className="size-4" />
-            <span className={label}>{fr.nav.search}</span>
-          </NavLink>
-          {user ? (
-            <>
-              <NavLink href="/tableau-de-bord">
-                <LayoutDashboard aria-hidden="true" className="size-4" />
-                <span className={label}>{fr.nav.dashboard}</span>
-              </NavLink>
-              {user.role === 'admin' && (
-                <NavLink href="/admin/reexamens">
-                  <ShieldCheck aria-hidden="true" className="size-4" />
-                  <span className={label}>{fr.admin.nav}</span>
+    <>
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-raised/80 backdrop-blur-xl supports-[backdrop-filter]:bg-raised/70">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 rounded-lg font-display text-xl font-extrabold tracking-tight"
+          >
+            <LogoMark />
+            <span>{fr.title}</span>
+          </Link>
+          <nav
+            aria-label="Navigation principale"
+            className="flex items-center gap-0.5 text-sm font-medium whitespace-nowrap sm:gap-1"
+          >
+            <NavLink href="/#parcours" className="max-sm:hidden">
+              <Map aria-hidden="true" className="size-4" />
+              <span className={label}>{fr.nav.path}</span>
+            </NavLink>
+            <NavLink href="/recherche">
+              <Search aria-hidden="true" className="size-4" />
+              <span className={label}>{fr.nav.search}</span>
+            </NavLink>
+            {user ? (
+              <>
+                <NavLink href="/tableau-de-bord">
+                  <LayoutDashboard aria-hidden="true" className="size-4" />
+                  <span className={label}>{fr.nav.dashboard}</span>
                 </NavLink>
-              )}
-              <NavLink href="/compte">
-                <span
-                  aria-hidden="true"
-                  className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-strong text-[0.7rem] font-bold text-white dark:text-slate-950"
+                {user.role === 'admin' && (
+                  <NavLink href="/admin/reexamens">
+                    <ShieldCheck aria-hidden="true" className="size-4" />
+                    <span className={label}>{fr.admin.nav}</span>
+                  </NavLink>
+                )}
+                <NavLink href="/compte">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-strong text-[0.7rem] font-bold text-white dark:text-slate-950"
+                  >
+                    {initials(user.displayName ?? user.email)}
+                  </span>
+                  <span className={label}>{fr.nav.account}</span>
+                </NavLink>
+                <form action={logoutAction}>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-muted transition hover:bg-sunken hover:text-ink"
+                  >
+                    <LogOut aria-hidden="true" className="size-4" />
+                    <span className={label}>{fr.nav.logout}</span>
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <NavLink href="/connexion">
+                  <LogIn aria-hidden="true" className="size-4" />
+                  <span className={label}>{fr.nav.login}</span>
+                </NavLink>
+                <Link
+                  href="/inscription"
+                  className="ml-1 inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 font-semibold text-white shadow-[0_8px_20px_-8px] shadow-accent/60 transition hover:bg-accent-strong dark:text-slate-950"
                 >
-                  {initials(user.displayName ?? user.email)}
-                </span>
-                <span className={label}>{fr.nav.account}</span>
-              </NavLink>
-              <form action={logoutAction}>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-muted transition hover:bg-sunken hover:text-ink"
-                >
-                  <LogOut aria-hidden="true" className="size-4" />
-                  <span className={label}>{fr.nav.logout}</span>
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <NavLink href="/connexion">
-                <LogIn aria-hidden="true" className="size-4" />
-                <span className={label}>{fr.nav.login}</span>
-              </NavLink>
-              <Link
-                href="/inscription"
-                className="ml-1 inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 font-semibold text-white shadow-[0_8px_20px_-8px] shadow-accent/60 transition hover:bg-accent-strong dark:text-slate-950"
-              >
-                {fr.nav.register}
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </>
-          )}
-        </nav>
-      </div>
+                  {fr.nav.register}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+      {/* Outside the sticky header: on a phone it would keep a fifth of the screen. */}
       {user && !user.emailVerified && <VerifyBanner />}
-    </header>
+    </>
   );
 }
 

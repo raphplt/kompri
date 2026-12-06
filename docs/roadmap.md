@@ -94,6 +94,8 @@ Application :
 - ✅ Audit d’accessibilité WCAG 2.1 A/AA automatisé (axe), thèmes clair et sombre
 - ✅ Exécution des exemples JavaScript des leçons dans le navigateur (bac à sable isolé,
   sortie au format Node.js, code modifiable)
+- ✅ Vérification visuelle avec 34 compétences (ordinateur, tablette, mobile, deux thèmes) ;
+  menu des domaines dans l’arbre
 
 ## Jalon 8 — Approfondissements (demandé le 24 novembre 2026)
 

@@ -3,6 +3,26 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 6 décembre 2026 (soir) — Vérification visuelle avec 34 compétences
+
+- Parcours complet rejoué dans Chromium sur le build de production, en ordinateur (1440 px),
+  tablette (820 px) et mobile (390 et 320 px), thèmes clair et sombre : accueil et arbre,
+  tableau de bord, pages de compétence, leçons (exécution de code, tableaux, tuteur),
+  défis, oral complet avec le mock, résultat, recherche, compte. Aucun débordement
+  horizontal, aucune erreur dans la console.
+- Cinq défauts de confort corrigés, surtout sur mobile :
+  - l’arbre (environ 10 000 px de haut sur un téléphone) reçoit un menu des six domaines,
+    avec le nombre de compétences ou, une fois connecté, de validations ;
+  - le compteur de validations d’un domaine passe sous son titre au lieu d’écraser la
+    description ;
+  - le bandeau « Confirme ton adresse e-mail » ne reste plus collé sous l’en-tête : il
+    occupait un cinquième de l’écran d’un téléphone, y compris pendant l’oral ;
+  - la pastille « Compétence validée » de l’accueil ne recouvre plus la maquette d’oral ;
+  - la barre d’outils des exemples exécutables tient sur une ligne.
+- Un test de bout en bout couvre le saut vers un domaine.
+- Suite proposée : mise en ligne d’une bêta (hébergeur à choisir par le porteur du projet),
+  puis nouvelle mesure payante de l’examinateur (sur accord).
+
 ## 6 décembre 2026 (fin) — Clôture de la branche de travail
 
 - Toute la branche de travail est sur `main`.
