@@ -137,6 +137,9 @@ migrations ne sont pas réversibles automatiquement.
 Le service `backup` de `compose.prod.yaml` exécute `deploy/backup.sh` : un fichier
 `backups/kompri-<date>.dump` par jour, au format de `pg_dump --format=custom`, conservé
 `BACKUP_DAYS` jours (30 par défaut, durée annoncée dans la politique de confidentialité).
+La première sauvegarde part dès le démarrage du service, donc avant les migrations : à la
+première installation elle est presque vide (moins d’un kilo-octet), et lors d’une mise à jour
+elle conserve l’état d’avant migration.
 Une sauvegarde manquée n’arrête pas le service et n’écrit aucun fichier partiel ; surveillez
 la ligne `backup written` dans `docker compose -f compose.prod.yaml logs backup`.
 

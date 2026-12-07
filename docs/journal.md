@@ -3,6 +3,24 @@
 Entrées les plus récentes en haut. Chaque entrée résume ce qui a été livré, les décisions
 prises sans attendre de validation et la suite prévue.
 
+## 7 décembre 2026 — Répétition générale de la mise en production
+
+- `compose.prod.yaml` déroulé de bout en bout sur une machine vierge, en suivant
+  `docs/deploiement.md` : construction des trois images, migrations et seed, API et web sains
+  avec les restrictions de production, en-têtes de sécurité présents. Inscription, lecture et
+  exécution d’un exemple vérifiées dans Chromium, sans erreur dans la console.
+- Exploitation vérifiée : promotion d’un administrateur, tâche quotidienne, sauvegarde puis
+  restauration avec la commande documentée (compte supprimé puis retrouvé), refus du seed de
+  production sans `KOMPRI_CONTENT_KEY`, `pnpm audit --prod` propre.
+- Limites de l’essai : fournisseur de modèle factice (aucun appel), pas de SMTP réel, pas de
+  HTTPS (profil `https` non testé, faute de nom de domaine).
+- Documentation précisée : la première sauvegarde, prise avant les migrations, est presque
+  vide à la première installation.
+- Pages légales : deux champs restent à compléter, tous deux sur l’hébergeur (mentions
+  légales et politique de confidentialité).
+- En attente du porteur du projet : hébergeur, nom de domaine, service SMTP, clé du
+  fournisseur de modèle, `KOMPRI_CONTENT_KEY` sur le serveur.
+
 ## 6 décembre 2026 (soir) — Vérification visuelle avec 34 compétences
 
 - Parcours complet rejoué dans Chromium sur le build de production, en ordinateur (1440 px),
